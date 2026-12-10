@@ -1,38 +1,124 @@
-# Kinora: the AI film studio anyone can direct
+<div align="center">
 
-Kinora turns one sentence into a finished short, reel, drama episode, kids' lesson or ad. A **Director** assistant sits on every screen. It plans the scenes, keeps characters and look consistent, previews cheaply before spending, and does anything the UI can do.
+<img src="docs/images/logo.svg" width="88" alt="Kinora logo" />
 
-| Doc | What's in it |
+# Kinora
+
+### Direct anything. No experience needed.
+
+**The open-source AI film studio with a Director you can talk to.**<br/>
+Turn one sentence into a finished short, reel, micro-drama, kids' lesson or ad, then edit it by just asking.
+
+[![CI](https://github.com/alphaleapjasper/kinora/actions/workflows/ci.yml/badge.svg)](https://github.com/alphaleapjasper/kinora/actions/workflows/ci.yml)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-8b7cff.svg)](LICENSE)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](tsconfig.json)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-ec6bc9.svg)](CONTRIBUTING.md)
+
+[**Quick start**](#-quick-start) · [**Features**](#-what-you-can-do) · [**How it works**](#-how-it-works) · [**Roadmap**](#-roadmap) · [**Contributing**](#-contributing)
+
+<br/>
+
+<img src="docs/images/demo.gif" width="100%" alt="Typing one sentence into Kinora: the Director writes a five-scene storyboard, quotes 20 credits for keyframe previews, and generates them after approval" />
+
+<sub>One sentence in, a storyboard out. The Director quotes the cost and waits for your approval before spending a single credit.</sub>
+
+</div>
+
+<br/>
+
+## ✨ Why Kinora
+
+AI video models are astonishing, but turning them into a *finished video* still takes a director, an editor, a prompt engineer and an accountant. Kinora puts all four behind one conversation.
+
+| | |
 |---|---|
-| [docs/RESEARCH.md](docs/RESEARCH.md) | Market, competitors, models, user pain points, regulation, technology choices, sources |
-| [docs/PRD.md](docs/PRD.md) | Vision, personas, wedge, flows, and 518 numbered requirements: functional (FR), quality targets (NFR), acceptance scenarios (AC), Director tests (AT) and Phase 0 validation (VAL); pricing, metrics, risks, decisions |
-| [docs/TECHNICAL_DESIGN.md](docs/TECHNICAL_DESIGN.md) | Prototype and production architecture, document schema, command bus, Director, workflow engine, model gateway, rendering, schema and ledger, APIs, security, safety, testing, milestones; 226 numbered technical requirements (TR) and deliverables (DL) |
-| [docs/requirements/RTM.md](docs/requirements/RTM.md) | Build status of every requirement, generated from [status.csv](docs/requirements/status.csv) |
-| [docs/SOURCE_REVIEW.md](docs/SOURCE_REVIEW.md) | What v2 of the docs took from outside research, what it rejected, and the corrections made |
+| 🎬 **A Director on every screen** | Describe what you want in plain words. The Director writes the story, picks shots, casts characters, edits the timeline and wires up the workflow, using the same tools the UI uses. Every change shows up as a chip you can undo. |
+| 💸 **Honest about money** | You see an itemised quote before anything is charged. Failed jobs are never billed, charges never exceed the price you approved, and every project has a budget cap. The Director has no tool to buy credits or raise limits. |
+| 🧑‍🤝‍🧑 **Characters that stay themselves** | A Story Bible locks each character's look and the film's style into every shot, so your cast doesn't change faces between scenes. |
+| 🔁 **Every video is a recipe** | Each project is a workflow you can remix: swap in a new idea, product or cast and keep the structure that works. Start from 24 proven templates. |
+| 🧭 **Three views, one project** | Story cards for writers, a node canvas for builders, a multi-track timeline for editors. Edit anywhere; everything stays in sync. |
+| 🛡️ **Safe by design** | Kids-safe mode only a person can turn off, an always-on "AI-generated" label, Content Credentials on export, and adults-only accounts. |
 
-## Check what is built
+<br/>
 
-Every requirement in the PRD and TD has a stable ID and a row in `docs/requirements/status.csv` with its status (Built, Partial, Simulated, Untested, Not built, Doc) and code evidence (`path#text`).
+## 🎥 What you can do
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/home.jpg" alt="Kinora Home: a large idea box with format chips and example ideas" />
+      <p><b>Start from one sentence.</b> Pick a format (or let Kinora choose) and press Enter. The Director takes it from there.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/story.jpg" alt="Story view with scene cards, keyframes, the Story Bible and the Director conversation" />
+      <p><b>Shape the story.</b> Edit any line, reorder scenes, lock characters and the look, or just ask: <i>"make the hook punchier"</i>.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/director-approval.jpg" alt="The Director's approval card listing keyframes at 20 credits with Approve and Not now buttons" />
+      <p><b>Approve every spend.</b> The Director proposes; you decide. Cheap keyframe previews come before expensive video.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/edit.jpg" alt="Edit view with a vertical video preview and a multi-track timeline" />
+      <p><b>Edit like a pro, without being one.</b> Preview instantly, then trim, split, reorder, add titles, set transitions and music.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/canvas.jpg" alt="Workflow canvas with typed nodes from idea to export" />
+      <p><b>See the recipe.</b> Drag components onto a node canvas. Typed ports only connect when they make sense; run the whole flow or one branch.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/template.jpg" alt="Explore gallery with a product-ad template open, showing editable fields and its workflow" />
+      <p><b>Remix what works.</b> Browse 24 workflows by genre, fill in your product or idea, or let the Director adapt one to yours.</p>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><b>More: Export and the Explore gallery</b></summary>
+<br/>
+<img src="docs/images/export.jpg" alt="Export view with format, resolution, captions and Content Credentials" />
+<img src="docs/images/explore.jpg" alt="Explore gallery of workflow templates by genre" />
+</details>
+
+<br/>
+
+## 🚀 Quick start
 
 ```bash
-npm run req:check              # validate IDs, traces and evidence; regenerate the RTM
-npm run req:check -- --check   # CI mode: validate only, fail if the RTM is stale
-```
-
-The check fails on broken data (duplicate or unknown IDs, missing rows, evidence that is not in the code), not on unbuilt features. When you build or change a feature, update its row in `status.csv` in the same change.
-
-## Run it
-
-```bash
+git clone https://github.com/alphaleapjasper/kinora.git
+cd kinora
 npm install
-npm run dev          # http://localhost:3000
+npm run dev            # → http://localhost:3000
 ```
 
-It works offline with no keys. The **demo Director** is rule-based and the **demo provider** draws procedural keyframes. Both are labelled "Demo" in the UI.
+**That's it.** No API keys, no database. Out of the box Kinora runs in guest mode with a rule-based **demo Director** and a **demo provider** that draws procedural keyframes, both clearly labelled *Demo*, so you can try every flow for free.
 
-### Turn on accounts (optional)
+Then try typing: **"A 20-second ad for my bakery's pistachio croissant"**.
 
-With a Postgres database, Kinora adds accounts (email magic link), server storage with version history and a 30-day Trash, and a server-side credit ledger. Without one it stays in guest mode.
+<details>
+<summary><b>Use the real Director (Claude) and real generation</b></summary>
+<br/>
+
+Add keys to `.env.local` (git-ignored; see [`.env.example`](.env.example)):
+
+| Variable | What it turns on |
+|---|---|
+| `ANTHROPIC_API_KEY` | The live Director, streaming from Claude (`claude-opus-5-5` by default) with typed tools and approval cards. Or run `ant auth login` and set `KINORA_DIRECTOR=live`. |
+| `KINORA_DIRECTOR_MODEL` | Override the Director's model |
+| `FAL_KEY` | Real image and video generation through fal.ai |
+| `FAL_IMAGE_MODEL`, `FAL_VIDEO_MODEL` | Which fal models to use (catalogs change often; check fal's model pages) |
+
+</details>
+
+<details>
+<summary><b>Turn on accounts, cloud saving and the credit ledger</b></summary>
+<br/>
+
+With a Postgres database, Kinora adds email sign-in, projects saved to your account (with version history and a 30-day Trash), and a server-side credit ledger.
 
 ```bash
 cp .env.example .env.local     # set DATABASE_URL and BETTER_AUTH_SECRET
@@ -40,68 +126,158 @@ npm run db:migrate             # create the tables
 npm run dev
 ```
 
-In development without `RESEND_API_KEY`, the sign-in page shows the magic link directly ("dev inbox").
+In development without an email provider, the sign-in page shows the magic link directly. Guest projects move into your account the first time you sign in.
 
-### Check your work
-
-```bash
-npm run typecheck && npm run lint && npm test && npm run req:check
-```
-
-`npm test` runs unit tests and database integration tests on an in-process Postgres (PGlite), so it needs no database server.
-
-### Use the real Director (Claude)
-
-```bash
-ant auth login   # or set ANTHROPIC_API_KEY
-```
-
-| Variable | Effect |
+| Variable | What it turns on |
 |---|---|
-| `ANTHROPIC_API_KEY` | The Director streams from Claude (`claude-opus-5-5` by default) with client-executed tools and approval cards |
-| `KINORA_DIRECTOR=live` | Use the live Director with an `ant auth login` profile instead of a key |
-| `KINORA_DIRECTOR=demo` | Force the offline demo Director |
-| `KINORA_DIRECTOR_MODEL` | Override the Director model |
-| `FAL_KEY` | Real image and video generation through fal.ai's queue API |
-| `FAL_IMAGE_MODEL`, `FAL_VIDEO_MODEL` | fal model ids. Catalogs change often, so check them on fal's model pages first |
+| `DATABASE_URL` | Accounts, server storage, history, Trash and the credit ledger |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Session signing (the secret is required in production) |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Real magic-link emails |
+| `GOOGLE_CLIENT_ID`/`SECRET`, `APPLE_CLIENT_ID`/`SECRET` | Optional social sign-in |
+| `KINORA_WELCOME_CREDITS` | Credits each new workspace starts with (default 300) |
+| `CRON_SECRET` | Protects the hourly maintenance job: releases stale holds, reconciles the ledger, empties the Trash |
 
-Put these in `.env.local`. It is git-ignored.
+</details>
 
-## What to try
+**Shortcuts:** <kbd>⌘K</kbd> or <kbd>/</kbd> talk to the Director · <kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd> undo and redo · <kbd>Space</kbd> play · <kbd>S</kbd> split.
 
-1. **Home:** type “A 20-second ad for my bakery's pistachio croissant” and press Enter. The Director writes the storyboard, then opens it in Story.
-2. **Story:** edit any line, drag scenes to reorder, toggle cast members per scene, and pick a look in the Story Bible. Press **Preview keyframes**: you see the exact cost before anything is charged.
-3. **Ask the Director:** try “make it anime”, “make the hook funnier”, “turn on karaoke captions” or “add a lip-sync step”. Every change appears as a chip with **Undo**.
-4. **Canvas:** drag components from the palette. Only compatible ports connect. Press **Run workflow**, or **Run from here** on a node.
-5. **Edit:** use the Remotion preview with a multi-track timeline. Click the ruler to seek, drag a clip edge to trim, press **S** to split, and use **Add text** for overlays.
-6. **Export:** choose a format and resolution. Content Credentials and the AI label are always on (the render is simulated in the prototype).
-7. **Explore:** browse 24 workflows by genre. Open one, fill in its slots, then press **Use this workflow** or **Remix it with a new idea**.
+<br/>
 
-Shortcuts: <kbd>⌘K</kbd> or <kbd>/</kbd> focuses the Director, <kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd> undo and redo, and in Edit <kbd>Space</kbd> plays and <kbd>S</kbd> splits.
+## 🧠 How it works
 
-## How it's built
+```mermaid
+flowchart LR
+    U([You]) -- "plain words" --> D[Director<br/>Claude + typed tools]
+    U -- "clicks" --> UI[Story · Canvas · Edit · Export]
+    D -- "same commands" --> C[Command layer]
+    UI --> C
+    C --> P[(One project document)]
+    P --> G[Generation<br/>router · fallback]
+    G -- "quote" --> A{Your approval}
+    A -- "approved" --> L[(Credit ledger<br/>hold · charge · return)]
+    G --> M[Image · video · voice · music models]
+    P --> R[Preview = export<br/>one composition]
+```
 
-- **Next.js 16** (App Router, Turbopack, Cache Components), **React 19**, **Tailwind 4**, TypeScript.
-- **One project document** (`src/lib/types.ts`) behind the Story, Canvas and Edit views. Pure reducers (`src/lib/commands.ts`) are shared by the UI and the Director, so anything one can do, the other can too. **Zustand + zundo** handle persistence and undo, and generated media survives undo so paid assets aren't lost.
-- **Director** (`src/app/api/agent`, `src/lib/agent/*`):
-  - Claude Messages API streaming, with a manual tool loop.
-  - Tools run **in the browser** against live state, and inputs are validated with Zod.
-  - Anything that spends credits waits for an approval card.
-  - Prompt caching on a frozen system prompt and tool set, and server-side fallback for declines.
-- **Canvas**: React Flow 13 with typed ports (`src/lib/nodes.ts`).
-- **Edit / render**: a Remotion composition (`src/components/video/KinoraComposition.tsx`) with camera moves, transitions, captions, overlays and an always-on "AI-generated" label. The same component renders server-side in production.
-- **Generation** (`src/lib/generation.ts`, `src/lib/router.ts`, `src/lib/cost.ts`):
-  - The model registry and router pick a model per shot.
-  - The plan, approval, hold, execute, fallback and refund/capture steps mirror the production job lifecycle.
+- **One document, three views.** Story, Canvas and Edit are projections of a single project document. Every change, by you or the Director, goes through the same typed commands, so undo covers everything.
+- **The Director acts, it doesn't just chat.** It calls typed, schema-validated tools in your browser. Spending tools always stop at an approval card; there is deliberately *no* tool for buying credits, raising caps, deleting projects or turning safety off.
+- **Model routing per shot.** Each shot is routed to the best model for its needs (dialogue, motion, stylised, realism) and tier, with an automatic retry on a backup model. Failures are never charged. Retired models (like Sora) drop out of routing without breaking old projects.
+- **Money you can trust.** The server prices every job from its own copy of the project, issues a single-use approval token, holds the credits, charges each success once (idempotently) and returns the rest. A scheduled check reconciles balances against the ledger.
+- **Preview equals export.** One React (Remotion) composition renders the browser preview and, in production, the final file.
 
-Projects are stored in your browser's localStorage. Production storage, auth, the durable job queue, real rendering and C2PA signing are specified in the technical design but not built here. See [RTM.md](docs/requirements/RTM.md) for exactly what is built.
+<details>
+<summary><b>Tech stack</b></summary>
+<br/>
 
-## Contributing
+| Layer | Choice |
+|---|---|
+| App | Next.js 16 (App Router, Cache Components), React 19, TypeScript strict, Tailwind CSS 4 |
+| State and undo | Zustand + zundo; generated media survives undo |
+| Director | Anthropic SDK, manual streaming tool loop, Zod-validated tools, prompt caching |
+| Canvas | React Flow 13 with typed ports |
+| Preview and render | Remotion 4 |
+| Database | Postgres with Drizzle ORM and SQL migrations |
+| Accounts | Better Auth (magic link, Google, Apple) |
+| Tests | Vitest; database tests on in-process Postgres (PGlite), so no server needed |
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md); your first pull request will ask you to sign the [CLA](CLA.md).
+</details>
 
-## License
+<details>
+<summary><b>Project structure</b></summary>
+<br/>
 
-Kinora is open source under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). If you run a modified version as a network service, you must make your changes available to its users under the same license.
+```
+src/
+├── app/                 Pages (Home, Explore, Studio, Sign in) and API routes
+├── components/          Shell, Director dock, Story · Canvas · Edit · Export, composition
+├── lib/                 Project model, commands, Director tools, routing, pricing, sync
+└── server/              Database schema, auth, projects, credit ledger
+docs/                    Research, PRD, Technical Design, requirements matrix
+tests/                   Unit and integration tests
+drizzle/                 SQL migrations
+```
 
-**Third-party note:** the video preview uses [Remotion](https://www.remotion.dev/), which has its own license. It is free for individuals and companies of up to 3 people; larger companies need a [Remotion company license](https://www.remotion.dev/license). An Apache-2.0 alternative (HyperFrames) is being evaluated (see decision D-14 in the [PRD](docs/PRD.md)).
+</details>
+
+<br/>
+
+## 📋 Every requirement, tracked
+
+Kinora is specified in public, in detail, and the code is checked against the spec.
+
+- The [**PRD**](docs/PRD.md) and [**Technical Design**](docs/TECHNICAL_DESIGN.md) list **744 numbered requirements**, from "the Director can't turn kids-safe off" to "a charge never exceeds the approved quote".
+- [`status.csv`](docs/requirements/status.csv) records each one as *Built*, *Partial*, *Simulated*, *Untested* or *Not built*, with evidence pointing at the exact file.
+- `npm run req:check` verifies every ID and every piece of evidence, and generates the [**traceability matrix**](docs/requirements/RTM.md). CI fails if the spec and the code drift apart.
+
+Want to know exactly what's built and what isn't? [**Read the matrix.**](docs/requirements/RTM.md) Looking for something to work on? Every gap there is a ready-made issue.
+
+<br/>
+
+## 🗺️ Roadmap
+
+**Now: a working studio you can run today**
+- [x] Director on every screen (live Claude or offline demo) with per-step undo
+- [x] Story, Story Bible, node Canvas, multi-track Edit, Export
+- [x] 24 remixable workflow templates in 17 genres
+- [x] Per-shot model routing with fallback and automatic refunds
+- [x] Accounts, cloud saving, version history and 30-day Trash
+- [x] Server credit ledger with approval tokens and budget caps
+- [x] Kids-safe mode, AI label, adults-only accounts
+
+**Next: the MVP launch**
+- [ ] Server-side generation on a durable job queue
+- [ ] Real rendering with Content Credentials (C2PA) signing
+- [ ] Content moderation at four layers
+- [ ] Billing (plans and top-ups), Library, Simple/Pro mode
+- [ ] Character turnaround sheets and reference images
+- [ ] SRT/VTT captions with word timing, voice library
+
+**Later**
+- [ ] Series with shared bibles, lip-sync, batch remix from CSV
+- [ ] Teams, review links and comments
+- [ ] Public API and an MCP server so other agents can drive Kinora
+
+The full plan, with phases and exit criteria, is in the [PRD](docs/PRD.md#16-validation-and-release-plan) and [Technical Design](docs/TECHNICAL_DESIGN.md#23-milestones).
+
+<br/>
+
+## 🤝 Contributing
+
+Contributions of every size are welcome: code, templates, docs, design, research.
+
+1. Read [**CONTRIBUTING.md**](CONTRIBUTING.md) for setup and the house rules (they protect users' money and safety).
+2. Pick a gap from the [requirements matrix](docs/requirements/RTM.md), or open an issue to discuss an idea.
+3. Run the checks: `npm run typecheck && npm run lint && npm test && npm run req:check`
+4. Open a pull request. The first time, a bot will ask you to sign the [CLA](CLA.md).
+
+Found a security issue? Please report it privately through GitHub's **Security → Report a vulnerability**.
+
+<br/>
+
+## 📚 Documentation
+
+| Doc | What's inside |
+|---|---|
+| [Research](docs/RESEARCH.md) | Market, competitors, models, user pain points, regulation, technology choices |
+| [Product requirements](docs/PRD.md) | Vision, personas, flows, 518 numbered requirements, pricing, metrics, risks, decisions |
+| [Technical design](docs/TECHNICAL_DESIGN.md) | Architecture, schema, Director, model gateway, ledger, security, testing, milestones |
+| [Requirements matrix](docs/requirements/RTM.md) | Build status of every requirement, with code evidence |
+| [Source review](docs/SOURCE_REVIEW.md) | What the docs took from outside research, and what was corrected |
+
+<br/>
+
+## ⚖️ License
+
+Kinora is open source under the [**GNU Affero General Public License v3.0**](LICENSE). You can use, study, modify and share it. If you run a modified version as a network service, you must offer your changes to its users under the same license.
+
+**Third-party note:** the video preview uses [Remotion](https://www.remotion.dev/), which has its own license: free for individuals and companies of up to 3 people, while larger companies need a [Remotion company license](https://www.remotion.dev/license). An Apache-2.0 alternative is being evaluated (decision D-14 in the [PRD](docs/PRD.md)).
+
+<br/>
+
+<div align="center">
+
+**If Kinora helps you make something, give it a ⭐. It helps others find it.**
+
+<sub>Built with Next.js, React, Remotion, React Flow, Drizzle, Better Auth and Claude.</sub>
+
+</div>
