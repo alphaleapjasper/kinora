@@ -1,12 +1,15 @@
 "use client";
 
 import type { AssetRef, Project, Scene, Tier } from "./types";
-import { estimate, RENDER_COST, type CostLine, type GenKind } from "./cost";
+import { RENDER_COST, type GenKind } from "./cost";
 import { fallbackModel, modelFor, routeModel, type ModelEntry } from "./router";
 import { generateArt } from "./art";
 import { compileShotPrompt } from "./prompt";
 import { NODE_SPECS } from "./nodes";
-import { available, setNodeStatus, updateUntracked, useProjects, useUI, useWallet } from "./store";
+import { available, projectUsage, setNodeStatus, signedIn, updateUntracked, useProjects, useUI, useWallet } from "./store";
+import { ApiError, api, flushProject, refreshCredits } from "./account";
+import type { SpendRequest } from "./plan";
+import type { CostLine as Line } from "./cost";
 import { uid } from "./project";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -54,43 +57,89 @@ async function runProvider(kind: GenKind, model: ModelEntry, scene: Scene | null
 
 /* ─────────────── Planning + approval ─────────────── */
 
-export interface Plan {
-  kinds: GenKind[];
-  sceneIds: string[];
-  lines: CostLine[];
-  total: number;
-  tier: Tier;
-  /** true when the user asked for keyframes; false when they were added only because video needs them */
-  explicitImage: boolean;
-}
-
-export function planGeneration(project: Project, kinds: GenKind[], sceneIds?: string[], tier?: Tier): Plan {
-  const t = tier ?? project.settings.tier;
-  const ids = sceneIds?.length ? sceneIds.filter((id) => project.scenes.some((s) => s.id === id)) : project.scenes.map((s) => s.id);
-  const want = new Set(kinds);
-  // Video needs a keyframe first; include keyframes for scenes that lack one (preview-before-pay).
-  const missingKeyframes = want.has("video") && !want.has("image") ? ids.filter((id) => !project.scenes.find((s) => s.id === id)?.keyframe) : [];
-  const lines: CostLine[] = [];
-  if (missingKeyframes.length) lines.push(...estimate(project, ["image"], missingKeyframes, t).lines);
-  const narrated = ids.filter((id) => (project.scenes.find((s) => s.id === id)?.narration ?? "").trim().length > 0);
-  for (const k of kinds) {
-    if (k === "voice") lines.push(...(narrated.length ? estimate(project, ["voice"], narrated, t).lines : []));
-    else lines.push(...estimate(project, [k], ids, t).lines);
-  }
-  const ordered: GenKind[] = (["image", "video", "voice", "music"] as GenKind[]).filter((k) => want.has(k) || (k === "image" && missingKeyframes.length > 0));
-  return { kinds: ordered, sceneIds: ids, lines, total: lines.reduce((a, l) => a + l.credits, 0), tier: t, explicitImage: want.has("image") };
-}
+export { planGeneration, type Plan } from "./plan";
+import { planGeneration, type Plan } from "./plan";
 
 const KIND_TITLE: Record<GenKind, string> = { image: "keyframes", video: "video shots", voice: "voiceover", music: "music" };
 
-async function approve(project: Project, plan: Plan, title: string, source: "director" | "user"): Promise<boolean> {
-  if (plan.total <= 0) return true;
-  if (plan.total > available()) {
-    useUI.getState().toast({ tone: "error", title: "Not enough credits", body: `This needs ${plan.total} credits; you have ${available()} available.` });
-    return false;
+export type SpendCheck = { ok: true } | { ok: false; reason: string };
+
+/** Checks that run before any approval card: balance, then the project's budget cap (FR-CRD-006). */
+export function checkSpend(project: Project, total: number, credits: number, used: number): SpendCheck {
+  if (total <= 0) return { ok: true };
+  if (total > credits) return { ok: false, reason: `Not enough credits: this needs ${total} and ${credits} are available. Top up from the credits menu.` };
+  const cap = project.settings.budgetCredits;
+  if (cap > 0 && used + total > cap)
+    return { ok: false, reason: `Over this project's budget cap: it would need ${total} more credits, ${used} of ${cap} are already used. Raise the cap in the Story Bible under Safety & spending.` };
+  return { ok: true };
+}
+
+/** An approved spend: charge each success, then close to return the rest. */
+interface Spend {
+  charge: (credits: number, jobKey: string, label?: string) => Promise<void>;
+  close: () => Promise<void>;
+}
+
+type Authorized = { ok: true; spend: Spend } | { ok: false; reason: string };
+
+const NO_SPEND: Spend = { charge: async () => {}, close: async () => {} };
+
+async function askPerson(project: Project, title: string, lines: Line[], total: number, tier: Tier, source: "director" | "user") {
+  if (project.settings.autoApproveBelow > 0 && total <= project.settings.autoApproveBelow) return true;
+  return useUI.getState().requestApproval({ title, lines, total, source, detail: `${tier[0].toUpperCase()}${tier.slice(1)} tier · you have ${available()} credits available` });
+}
+
+function refuse(reason: string): Authorized {
+  useUI.getState().toast({ tone: "error", title: reason.startsWith("Not enough") ? "Not enough credits" : reason.startsWith("Over this project") ? "Budget cap reached" : "Can't spend credits", body: reason });
+  return { ok: false, reason };
+}
+
+/**
+ * Get a person's approval for a spend and hold the credits.
+ * Guest mode uses the browser wallet; signed in, the server prices the job from its own
+ * copy of the project, issues a single-use approval token and holds the credits.
+ */
+async function authorize(project: Project, plan: { lines: Line[]; total: number; tier: Tier }, title: string, source: "director" | "user", request: SpendRequest): Promise<Authorized> {
+  if (plan.total <= 0) return { ok: true, spend: NO_SPEND };
+  if (!signedIn()) {
+    const check = checkSpend(project, plan.total, available(), projectUsage(project.id));
+    if (!check.ok) return refuse(check.reason);
+    if (!(await askPerson(project, title, plan.lines, plan.total, plan.tier, source))) return { ok: false, reason: "The user declined." };
+    const wallet = useWallet.getState();
+    const holdId = wallet.hold(plan.total, title, project.id);
+    let spent = 0;
+    return {
+      ok: true,
+      spend: {
+        charge: async (c) => void (spent += c),
+        close: async () => useWallet.getState().capture(holdId, spent),
+      },
+    };
   }
-  if (project.settings.autoApproveBelow > 0 && plan.total <= project.settings.autoApproveBelow) return true;
-  return useUI.getState().requestApproval({ title, lines: plan.lines, total: plan.total, source, detail: `${plan.tier[0].toUpperCase()}${plan.tier.slice(1)} tier · you have ${available()} credits available` });
+  try {
+    const revision = await flushProject(project.id);
+    if (!revision) return refuse("This project hasn't been saved to your account yet. Try again in a moment.");
+    const { quote } = await api<{ quote: { id: string; lines: Line[]; total: number } }>("/api/quotes", { body: { projectId: project.id, revision, request } });
+    if (quote.total > available()) return refuse(`Not enough credits: this needs ${quote.total} and ${available()} are available. Top up from the credits menu.`);
+    if (!(await askPerson(project, title, quote.lines, quote.total, plan.tier, source))) return { ok: false, reason: "The user declined." };
+    const { token } = await api<{ token: string }>(`/api/quotes/${quote.id}/approve`, { method: "POST" });
+    const { reservation } = await api<{ reservation: { id: string } }>("/api/reservations", { body: { quoteId: quote.id, token } });
+    void refreshCredits();
+    return {
+      ok: true,
+      spend: {
+        charge: async (credits, jobKey, label) => {
+          await api(`/api/reservations/${reservation.id}/consume`, { body: { amount: credits, jobKey, label } }).catch((e) => console.warn("charge failed", e));
+        },
+        close: async () => {
+          await api(`/api/reservations/${reservation.id}/release`, { method: "POST" }).catch((e) => console.warn("release failed", e));
+          await refreshCredits().catch(() => {});
+        },
+      },
+    };
+  } catch (e) {
+    return refuse(e instanceof ApiError ? e.message : "Couldn't reach the server to approve this spend.");
+  }
 }
 
 /* ─────────────── Execution ─────────────── */
@@ -103,25 +152,24 @@ export interface GenResult {
   summary: string;
 }
 
-async function executePlan(projectId: string, plan: Plan, onKind?: (k: GenKind, phase: "start" | "end") => void): Promise<{ spent: number; refunded: number; failures: string[] }> {
+async function executePlan(projectId: string, plan: Plan, spend: Spend, keyPrefix = ""): Promise<{ spent: number; refunded: number; failures: string[] }> {
   let spent = 0;
   let refunded = 0;
   const failures: string[] = [];
   const getP = () => useProjects.getState().projects[projectId];
   for (const kind of plan.kinds) {
-    onKind?.(kind, "start");
     if (kind === "music") {
       const p = getP();
       const m = routeModel("music", plan.tier);
       try {
         const asset = await runProvider("music", m, null, p, 0);
         spent += m.price;
+        await spend.charge(m.price, `${keyPrefix}music`, "Music bed");
         updateUntracked(projectId, (pp) => ({ ...pp, audio: { ...pp.audio, music: { ...(pp.audio.music ?? { mood: "uplifting", title: "Original score", volume: 0.6 }), asset: { ...asset, cost: m.price } } } }));
       } catch {
         refunded += m.price;
         failures.push("music");
       }
-      onKind?.(kind, "end");
       continue;
     }
     const targets = getP().scenes.filter(
@@ -161,6 +209,7 @@ async function executePlan(projectId: string, plan: Plan, onKind?: (k: GenKind, 
           continue;
         }
         spent += cost;
+        await spend.charge(cost, `${keyPrefix}${kind}:${scene.id}`, `${kind} · ${fresh.title}`);
         const a = { ...asset, cost };
         updateUntracked(projectId, (pp) => ({
           ...pp,
@@ -177,7 +226,6 @@ async function executePlan(projectId: string, plan: Plan, onKind?: (k: GenKind, 
       }
     });
     await Promise.all(workers);
-    onKind?.(kind, "end");
   }
   return { spent, refunded, failures };
 }
@@ -188,12 +236,15 @@ export async function generate(projectId: string, kinds: GenKind[], opts: { scen
   if (!project.scenes.length) return { ok: false, spent: 0, refunded: 0, summary: "There are no scenes yet. Create a storyboard first." };
   const plan = planGeneration(project, kinds, opts.sceneIds, opts.tier);
   const title = `Generate ${plan.kinds.map((k) => KIND_TITLE[k]).join(" + ")}`;
-  const ok = await approve(project, plan, title, opts.source);
-  if (!ok) return { ok: false, declined: true, spent: 0, refunded: 0, summary: "The user declined (or not enough credits). Nothing was generated or charged." };
-  const wallet = useWallet.getState();
-  const holdId = wallet.hold(plan.total, title);
-  const { spent, refunded, failures } = await executePlan(projectId, plan);
-  wallet.capture(holdId, spent);
+  const ok = await authorize(project, plan, title, opts.source, { type: "generate", kinds, sceneIds: opts.sceneIds, tier: opts.tier });
+  if (!ok.ok) return { ok: false, declined: true, spent: 0, refunded: 0, summary: `${ok.reason} Nothing was generated or charged.` };
+  let result: { spent: number; refunded: number; failures: string[] };
+  try {
+    result = await executePlan(projectId, plan, ok.spend);
+  } finally {
+    await ok.spend.close();
+  }
+  const { spent, refunded, failures } = result;
   if (refunded > 0) useUI.getState().toast({ tone: "info", title: `${refunded} credits refunded`, body: `Failed: ${failures.join(", ")}` });
   else useUI.getState().toast({ tone: "success", title: `${title.replace("Generate ", "").replace(/^./, (c) => c.toUpperCase())} ready`, body: `${spent} credits used` });
   return {
@@ -238,10 +289,8 @@ export async function runWorkflow(projectId: string, opts: { fromNodeId?: string
   const kinds = [...new Set(order.map((id) => NODE_SPECS[byId.get(id)!.data.kind].generates).filter((k): k is GenKind => !!k))];
   if (kinds.length && !project.scenes.length) return { ok: false, spent: 0, refunded: 0, summary: "The workflow needs a storyboard first. Ask the Director to write one." };
   const plan = planGeneration(project, kinds);
-  const ok = await approve(project, plan, `Run workflow (${order.length} steps)`, opts.source);
-  if (!ok) return { ok: false, declined: true, spent: 0, refunded: 0, summary: "The user declined the workflow run. Nothing was charged." };
-  const wallet = useWallet.getState();
-  const holdId = plan.total ? wallet.hold(plan.total, "Workflow run") : null;
+  const ok = await authorize(project, plan, `Run workflow (${order.length} steps)`, opts.source, { type: "workflow", kinds: kinds.length ? kinds : ["image"] });
+  if (!ok.ok) return { ok: false, declined: true, spent: 0, refunded: 0, summary: `${ok.reason} Nothing was charged.` };
   for (const id of order) setNodeStatus(projectId, id, "queued");
   let spent = 0;
   let refunded = 0;
@@ -251,7 +300,7 @@ export async function runWorkflow(projectId: string, opts: { fromNodeId?: string
     setNodeStatus(projectId, id, "running");
     if (gen) {
       const sub = { ...plan, kinds: [gen], lines: plan.lines };
-      const r = await executePlan(projectId, sub);
+      const r = await executePlan(projectId, sub, ok.spend, `${id}:`);
       spent += r.spent;
       refunded += r.refunded;
       setNodeStatus(projectId, id, r.failures.length ? "failed" : "done", r.failures.length ? `${r.failures.length} refunded` : `${r.spent} cr`);
@@ -260,7 +309,7 @@ export async function runWorkflow(projectId: string, opts: { fromNodeId?: string
       setNodeStatus(projectId, id, "done");
     }
   }
-  if (holdId) wallet.capture(holdId, spent);
+  await ok.spend.close();
   useUI.getState().toast({ tone: "success", title: "Workflow finished", body: `${spent} credits used${refunded ? `, ${refunded} refunded` : ""}` });
   return { ok: true, spent, refunded, summary: `Ran ${order.length} workflow steps. Spent ${spent} credits${refunded ? `, refunded ${refunded}` : ""}.` };
 }
@@ -272,10 +321,8 @@ export async function exportVideo(projectId: string, opts: { preset: string; res
   if (!project || !project.scenes.length) return { ok: false, spent: 0, refunded: 0, summary: "Nothing to export yet." };
   const cost = RENDER_COST[opts.resolution] ?? 5;
   const plan: Plan = { kinds: [], sceneIds: [], lines: [{ label: `Render ${opts.resolution} ${opts.preset} + Content Credentials`, model: "Remotion render farm", credits: cost }], total: cost, tier: project.settings.tier, explicitImage: false };
-  const ok = await approve(project, plan, "Export video", opts.source);
-  if (!ok) return { ok: false, declined: true, spent: 0, refunded: 0, summary: "Export cancelled by the user." };
-  const wallet = useWallet.getState();
-  const holdId = wallet.hold(cost, "Export render");
+  const ok = await authorize(project, plan, "Export video", opts.source, { type: "export", resolution: opts.resolution as "720p" | "1080p" | "4k", preset: opts.preset });
+  if (!ok.ok) return { ok: false, declined: true, spent: 0, refunded: 0, summary: ok.reason === "The user declined." ? "Export cancelled by the user." : `${ok.reason} Export not started.` };
   const stages = ["Compositing scenes", "Mixing voice & music", "Burning captions", "Encoding H.264", "Signing Content Credentials (C2PA)"];
   const ui = useUI.getState();
   for (let i = 0; i < stages.length; i++) {
@@ -285,7 +332,8 @@ export async function exportVideo(projectId: string, opts: { preset: string; res
     }
   }
   ui.set({ renderJob: { projectId, preset: opts.preset, resolution: opts.resolution, stage: "Ready", progress: 1, done: true } });
-  wallet.capture(holdId, cost);
+  await ok.spend.charge(cost, "render", "Export render");
+  await ok.spend.close();
   ui.toast({ tone: "success", title: "Export ready", body: `${opts.preset} · ${opts.resolution} · Content Credentials attached` });
   return { ok: true, spent: cost, refunded: 0, summary: `Exported ${opts.preset} ${opts.resolution} with Content Credentials. ${cost} credits.` };
 }

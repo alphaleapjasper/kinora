@@ -122,13 +122,16 @@ export interface LedgerEntry {
   amount: number; // negative = spend
   kind: "grant" | "hold" | "capture" | "refund";
   at: number;
+  projectId?: string;
 }
 
 interface WalletState {
   balance: number;
   held: number;
   ledger: LedgerEntry[];
-  hold: (amount: number, label: string) => string;
+  /** Credits captured per project, for budget caps (kept outside the project so undo can't erase spending). */
+  spentByProject: Record<string, number>;
+  hold: (amount: number, label: string, projectId?: string) => string;
   capture: (holdId: string, actual: number) => void;
   refund: (holdId: string, reason: string) => void;
 }
@@ -139,19 +142,23 @@ export const useWallet = create<WalletState>()(
       balance: 1500,
       held: 0,
       ledger: [{ id: "grant_welcome", label: "Welcome credits", amount: 1500, kind: "grant", at: Date.now() }],
-      hold: (amount, label) => {
+      spentByProject: {},
+      hold: (amount, label, projectId) => {
         const id = uid("hold");
-        set((s) => ({ held: s.held + amount, ledger: [{ id, label, amount: -amount, kind: "hold" as const, at: Date.now() }, ...s.ledger].slice(0, 200) }));
+        set((s) => ({ held: s.held + amount, ledger: [{ id, label, amount: -amount, kind: "hold" as const, at: Date.now(), projectId }, ...s.ledger].slice(0, 200) }));
         return id;
       },
       capture: (holdId, actual) => {
         const h = get().ledger.find((e) => e.id === holdId);
         if (!h) return;
         const amount = -h.amount;
+        // Never charge more than was held (the approved quote).
+        const charged = Math.min(Math.max(0, actual), amount);
         set((s) => ({
           held: Math.max(0, s.held - amount),
-          balance: s.balance - actual,
-          ledger: [{ id: uid("cap"), label: h.label, amount: -actual, kind: "capture" as const, at: Date.now() }, ...s.ledger.filter((e) => e.id !== holdId)].slice(0, 200),
+          balance: s.balance - charged,
+          spentByProject: h.projectId ? { ...s.spentByProject, [h.projectId]: (s.spentByProject[h.projectId] ?? 0) + charged } : s.spentByProject,
+          ledger: [{ id: uid("cap"), label: h.label, amount: -charged, kind: "capture" as const, at: Date.now(), projectId: h.projectId }, ...s.ledger.filter((e) => e.id !== holdId)].slice(0, 200),
         }));
       },
       refund: (holdId, reason) => {
@@ -167,10 +174,77 @@ export const useWallet = create<WalletState>()(
   ),
 );
 
+/* ───────────────────────── Account (signed-in mode) ───────────────────────── */
+
+export interface ServerCredits {
+  balance: number;
+  reserved: number;
+  available: number;
+}
+
+export interface ServerLedgerRow {
+  id: number;
+  kind: string;
+  amount: number;
+  reservedDelta: number;
+  label: string | null;
+  createdAt: string;
+}
+
+export interface AccountConfig {
+  accounts: boolean;
+  devInbox: boolean;
+  providers: { google: boolean; apple: boolean };
+}
+
+interface AccountState {
+  status: "loading" | "guest" | "signed-in";
+  config: AccountConfig | null;
+  user: { id: string; email: string; name: string; ageConfirmed: boolean } | null;
+  credits: ServerCredits;
+  ledger: ServerLedgerRow[];
+  /** Server revision each local project was last saved at (per user). */
+  revisions: Record<string, number>;
+  revisionsUser: string | null;
+  saving: number;
+  syncError: string | null;
+  set: (patch: Partial<AccountState>) => void;
+}
+
+export const useAccount = create<AccountState>()(
+  persist(
+    (set) => ({
+      status: "loading",
+      config: null,
+      user: null,
+      credits: { balance: 0, reserved: 0, available: 0 },
+      ledger: [],
+      revisions: {},
+      revisionsUser: null,
+      saving: 0,
+      syncError: null,
+      set: (patch) => set(patch),
+    }),
+    { name: "kinora-account", version: 1, partialize: (s) => ({ revisions: s.revisions, revisionsUser: s.revisionsUser }) },
+  ),
+);
+
+export const signedIn = () => useAccount.getState().status === "signed-in";
+
+/** Spendable credits: the server balance when signed in, the browser wallet in guest mode. */
 export const available = () => {
+  if (signedIn()) return useAccount.getState().credits.available;
   const w = useWallet.getState();
   return w.balance - w.held;
 };
+
+/** Credits spent on a project plus credits currently held for it. */
+export function usageFrom(w: Pick<WalletState, "ledger" | "spentByProject">, projectId: string): number {
+  const held = w.ledger.filter((e) => e.kind === "hold" && e.projectId === projectId).reduce((a, e) => a - e.amount, 0);
+  return (w.spentByProject?.[projectId] ?? 0) + held;
+}
+
+export const projectUsage = (projectId: string) => usageFrom(useWallet.getState(), projectId);
 
 /* ───────────────────────── UI state ───────────────────────── */
 

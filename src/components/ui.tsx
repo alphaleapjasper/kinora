@@ -2,16 +2,17 @@
 
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { forwardRef, useEffect, useState } from "react";
+import { forwardRef, useState, useSyncExternalStore } from "react";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+const noopSubscribe = () => () => {};
+
+/** False during server render and hydration, true once running in the browser. */
 export function useHydrated() {
-  const [h, setH] = useState(false);
-  useEffect(() => setH(true), []);
-  return h;
+  return useSyncExternalStore(noopSubscribe, () => true, () => false);
 }
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -143,10 +144,22 @@ export function Field({ label, hint, children, className }: { label: string; hin
 export const inputCls =
   "w-full rounded-lg border border-white/[0.07] bg-ink-850 px-3 py-2 text-sm text-fog-50 placeholder:text-fog-600 outline-none transition-colors focus:border-violet/60 focus:bg-ink-800";
 
-export function Select<T extends string>({ value, options, onChange, className }: { value: T; options: readonly T[] | { value: T; label: string }[]; onChange: (v: T) => void; className?: string }) {
+export function Select<T extends string>({
+  value,
+  options,
+  onChange,
+  className,
+  "aria-label": ariaLabel,
+}: {
+  value: T;
+  options: readonly T[] | { value: T; label: string }[];
+  onChange: (v: T) => void;
+  className?: string;
+  "aria-label"?: string;
+}) {
   const opts = (options as (T | { value: T; label: string })[]).map((o) => (typeof o === "string" ? { value: o, label: o } : o));
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value as T)} className={cn(inputCls, "h-8 cursor-pointer py-0 pr-7 text-[13px]", className)}>
+    <select value={value} aria-label={ariaLabel} onChange={(e) => onChange(e.target.value as T)} className={cn(inputCls, "h-8 cursor-pointer py-0 pr-7 text-[13px]", className)}>
       {opts.map((o) => (
         <option key={o.value} value={o.value} className="bg-ink-800">
           {o.label}

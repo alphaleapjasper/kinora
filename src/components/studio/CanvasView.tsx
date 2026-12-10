@@ -401,7 +401,7 @@ function Inspector({ project, node }: { project: Project; node: WorkflowNode }) 
       </div>
 
       <div className="mt-4 space-y-3 text-[12.5px]">
-        <KV k="Takes in">{spec.inputs.length ? spec.inputs.map((i) => <PortTag key={i} port={i} />) : <span className="text-fog-500">Nothing, it's a starting point</span>}</KV>
+        <KV k="Takes in">{spec.inputs.length ? spec.inputs.map((i) => <PortTag key={i} port={i} />) : <span className="text-fog-500">Nothing, it&apos;s a starting point</span>}</KV>
         <KV k="Gives out">{spec.outputs.length ? spec.outputs.map((o) => <PortTag key={o} port={o} />) : <span className="text-fog-500">Final file</span>}</KV>
         <KV k="Connected from">{upstream.length ? upstream.join(", ") : <span className="text-fog-500">Not connected</span>}</KV>
         <KV k="Feeds into">{downstream.length ? downstream.join(", ") : <span className="text-fog-500">Not connected</span>}</KV>

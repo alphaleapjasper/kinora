@@ -1,0 +1,745 @@
+id,status,evidence,verification,notes
+FR-UX-001,Partial,src/components/studio/StoryView.tsx#function EmptyStory;src/components/studio/StoryView.tsx#function PlanningSkeleton,"Code review, Dec 2026",Empty and loading states exist for Story and the Director; partial and error states are not defined for every screen
+FR-UX-002,Built,"src/components/shell/AppShell.tsx#DirectorDock;src/components/shell/AppShell.tsx#function WalletPopover;src/components/shell/AppShell.tsx#e.key.toLowerCase() === ""z""","Code review and prototype walk-through, Dec 2026",
+FR-UX-003,Built,"src/components/shell/AppShell.tsx#e.key.toLowerCase() === ""y"";src/lib/store.ts#temporal","Code review and prototype walk-through, Dec 2026",UI and Director edits share one history of 100 steps
+FR-UX-004,Built,src/lib/store.ts#Generated media is paid for,"Code review and prototype walk-through, Dec 2026",
+FR-UX-005,Built,"src/lib/store.ts#persist(;src/lib/account.ts#setTimeout(() => void flushAll(), 1500)","Code review and prototype walk-through, Dec 2026","Saved to the browser at once and, when signed in, to the server within 1.5 s"
+FR-UX-006,Built,"src/components/shell/AppShell.tsx#e.key === ""/""","Code review and prototype walk-through, Dec 2026",
+FR-UX-007,Not built,,,
+FR-UX-008,Not built,,,
+FR-UX-009,Built,src/components/ui.tsx#export function useCommit,"Code review and prototype walk-through, Dec 2026",
+FR-UX-010,Built,src/lib/actions.ts#trashOnServer;src/app/page.tsx#Move “${p.title}” to the Trash,"Code review and prototype walk-through, Dec 2026","Signed in: project delete goes to the Trash. Guest: confirmed, not recoverable"
+FR-UX-011,Built,src/components/shell/Toasts.tsx#export function Toasts;src/lib/generation.ts#toast,"Code review and prototype walk-through, Dec 2026",
+FR-UX-012,Partial,src/components/studio/CanvasView.tsx#toast,"Code review, Dec 2026",Invalid connections and low credits are explained; moderation blocks do not exist yet
+FR-UX-013,Partial,src/components/studio/Studio.tsx#Draft,"Code review, Dec 2026","Tier names are used throughout, but model names show to everyone because Simple/Pro mode is not built"
+FR-UX-014,Not built,,,
+FR-UX-015,Not built,,,
+FR-UX-016,Built,src/app/globals.css#prefers-reduced-motion,"Code review and prototype walk-through, Dec 2026",
+FR-UX-017,Partial,src/app/page.tsx#How it works,"Code review, Dec 2026",Home explains the loop; there is no first-run onboarding
+FR-UX-018,Partial,src/lib/account.ts#schedule();src/components/account/AccountUI.tsx#Offline,"Code review, Dec 2026",Edits stay local and retry; the account button shows Offline. No banner yet
+FR-UX-019,Built,src/components/shell/AppShell.tsx#function Splash;src/components/ui.tsx#export function useHydrated,"Code review and prototype walk-through, Dec 2026",
+FR-ACC-001,Partial,src/server/auth.ts#magicLink(,"Code review, Dec 2026",Email magic link works (dev inbox without an email provider); Google and Apple are wired but untested without keys
+FR-ACC-002,Built,src/app/signin/page.tsx#I am 18 or older;src/components/account/AccountUI.tsx#export function AgeGate;src/app/api/me/confirm-age/route.ts#ageConfirmedAt,"Code review and prototype walk-through, Dec 2026",
+FR-ACC-003,Built,src/server/workspaces.ts#export async function ensurePersonalWorkspace,"Code review and prototype walk-through, Dec 2026",
+FR-ACC-004,Not built,,,
+FR-ACC-005,Built,src/lib/account.ts#export async function pullProjects;src/app/api/projects/[id]/route.ts#saveProject,"Code review and prototype walk-through, Dec 2026",Requires DATABASE_URL; guest mode stays in the browser
+FR-ACC-006,Partial,src/lib/actions.ts#startFromIdea;src/lib/actions.ts#startFromTemplate;src/lib/actions.ts#duplicateProject,"Code review, Dec 2026","Idea, template, remix and duplicate work; importing a project file does not"
+FR-ACC-007,Partial,src/app/page.tsx#duplicateProject,"Code review, Dec 2026",Recent projects rail on Home only; no full project list
+FR-ACC-008,Built,"src/components/studio/Studio.tsx#aria-label=""Project title""","Code review and prototype walk-through, Dec 2026",
+FR-ACC-009,Built,src/lib/actions.ts#duplicateProject,"Code review and prototype walk-through, Dec 2026",
+FR-ACC-010,Built,src/server/projects.ts#TRASH_DAYS = 30;src/components/account/AccountUI.tsx#export function TrashSection,"Code review and prototype walk-through, Dec 2026",Signed-in projects only
+FR-ACC-011,Partial,src/server/projects.ts#export async function restoreRevision;src/components/account/AccountUI.tsx#export function HistoryButton,"Code review, Dec 2026",Automatic versions and restore work; naming versions has an API but no UI
+FR-ACC-012,Partial,src/lib/types.ts#remixOf,"Code review, Dec 2026",Template and source project are recorded; template version is not
+FR-ACC-013,Partial,src/lib/types.ts#autoApproveBelow,"Code review, Dec 2026","Format, aspect, tier, kids-safe, budget cap and auto-approve exist; fps is fixed at 30 and there is no language"
+FR-ACC-014,Partial,src/components/studio/ExportView.tsx#Project file,"Code review, Dec 2026",Downloads the project JSON; no asset manifest
+FR-ACC-015,Not built,,,
+FR-ACC-016,Not built,,,
+FR-ACC-017,Not built,,,
+FR-HOME-001,Built,src/app/page.tsx#placeholder={EXAMPLES[exampleIdx]},"Code review and prototype walk-through, Dec 2026",
+FR-HOME-002,Built,src/app/page.tsx#setInterval,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-003,Built,src/app/page.tsx#function FormatChip,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-004,Built,src/lib/project.ts#FORMAT_META,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-005,Built,src/lib/actions.ts#startFromIdea,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-006,Built,src/app/page.tsx#EXAMPLES,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-007,Not built,,,
+FR-HOME-008,Not built,,,
+FR-HOME-009,Not built,,,
+FR-HOME-010,Built,src/app/page.tsx#duplicateProject;src/app/page.tsx#deleteProject,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-011,Built,src/app/page.tsx#Featured workflows,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-012,Not built,,,
+FR-HOME-013,Built,src/app/page.tsx#How it works;src/app/page.tsx#Content Credentials,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-014,Not built,,,
+FR-HOME-015,Not built,,,
+FR-EXP-001,Built,src/lib/templates.ts#export const TEMPLATES,"Code review and prototype walk-through, Dec 2026",24 templates in 17 genres covering all 8 formats; target 30
+FR-EXP-002,Built,src/app/explore/page.tsx#counts[g],"Code review and prototype walk-through, Dec 2026",
+FR-EXP-003,Built,src/app/explore/page.tsx#useSearchParams,"Code review and prototype walk-through, Dec 2026",
+FR-EXP-004,Not built,,,
+FR-EXP-005,Partial,src/app/explore/page.tsx#function TemplateCard,"Code review, Dec 2026",Cards lack the cost estimate (it is only in the detail sheet)
+FR-EXP-006,Built,src/app/explore/page.tsx#featured,"Code review and prototype walk-through, Dec 2026",
+FR-EXP-007,Not built,,,
+FR-EXP-008,Partial,src/app/explore/page.tsx#list.length === 0,"Code review, Dec 2026",Empty state exists; no Director hand-off from it
+FR-EXP-009,Built,src/lib/agent/executor.ts#exploreGenre;src/lib/agent/tools.ts#navigate,"Code review and prototype walk-through, Dec 2026",
+FR-EXP-010,Not built,,,
+FR-EXP-011,Built,src/app/explore/page.tsx#useSearchParams,"Code review and prototype walk-through, Dec 2026",
+FR-EXP-012,Partial,src/app/explore/page.tsx#export default function ExplorePage,"Code review, Dec 2026",Static shell; the grid renders on the client
+FR-EXP-013,Built,src/app/explore/page.tsx#grid-cols,"Code review and prototype walk-through, Dec 2026",
+FR-TPL-001,Built,src/app/explore/page.tsx#function TemplateSheet,"Code review and prototype walk-through, Dec 2026",
+FR-TPL-002,Partial,src/app/explore/page.tsx#t.slots.map,"Code review, Dec 2026",Slots shown with labels and placeholders but are untyped text fields
+FR-TPL-003,Partial,src/lib/project.ts#pipelineFor,"Code review, Dec 2026",Step chips only; no read-only graph in Pro mode
+FR-TPL-004,Built,src/app/explore/page.tsx#Cast (locked for consistency),"Code review and prototype walk-through, Dec 2026",
+FR-TPL-005,Partial,src/app/explore/page.tsx#Full production,"Code review, Dec 2026","One estimate at the current tier, not all three tiers"
+FR-TPL-006,Built,src/app/explore/page.tsx#Use this workflow,"Code review and prototype walk-through, Dec 2026",
+FR-TPL-007,Built,src/app/explore/page.tsx#Remix with my idea;src/lib/actions.ts#remixTemplateWithIdea,"Code review and prototype walk-through, Dec 2026",
+FR-TPL-008,Not built,,,
+FR-TPL-009,Not built,,,
+FR-TPL-010,Not built,,,
+FR-TPL-011,Not built,,,
+FR-TPL-012,Partial,src/lib/templates.ts#slots,"Code review, Dec 2026","Templates declare slots, defaults and music; no per-template caption style or input declaration"
+FR-TPL-013,Not built,,,
+FR-AGT-001,Built,src/components/shell/AppShell.tsx#DirectorDock,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-002,Partial,src/components/director/DirectorDock.tsx#export function DirectorDock,"Code review, Dec 2026",Right rail on desktop; no bottom sheet on small screens
+FR-AGT-003,Built,"src/app/api/agent/route.ts#send({ t: ""final""","Code review and prototype walk-through, Dec 2026",
+FR-AGT-004,Built,src/lib/agent/context.ts#credits_available,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-005,Built,src/components/director/DirectorDock.tsx#Seeing: {label},"Code review and prototype walk-through, Dec 2026",
+FR-AGT-006,Built,src/components/director/DirectorDock.tsx#function suggestionsFor,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-007,Built,src/components/director/DirectorDock.tsx#function Welcome,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-008,Built,src/lib/agent/client.ts#export function threadKey;src/components/director/DirectorDock.tsx#New conversation,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-009,Built,"src/lib/agent/client.ts#AbortController;src/components/director/DirectorDock.tsx#aria-label=""Stop""","Code review and prototype walk-through, Dec 2026",
+FR-AGT-010,Built,"src/components/director/DirectorDock.tsx#mode === ""live""","Code review and prototype walk-through, Dec 2026",
+FR-AGT-011,Built,"src/lib/agent/executor.ts#import * as cmd from ""../commands""","Code review and prototype walk-through, Dec 2026",
+FR-AGT-012,Built,src/lib/agent/tools.ts#safeParse,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-013,Built,src/components/director/DirectorDock.tsx#undoAction,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-014,Built,src/lib/agent/client.ts#One Director step = all tool calls in this assistant turn,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-015,Built,src/lib/agent/client.ts#export function undoLastStep;src/lib/agent/tools.ts#undo_last,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-016,Partial,src/components/director/DirectorDock.tsx#undoAction,"Code review, Dec 2026",Actions appear in the chat with undo; there is no separate activity log
+FR-AGT-017,Built,src/lib/agent/tools.ts#create_storyboard,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-018,Built,src/lib/agent/tools.ts#update_scene;src/lib/agent/tools.ts#reorder_scenes,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-019,Built,src/lib/agent/tools.ts#add_character;src/lib/agent/tools.ts#update_style,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-020,Built,src/lib/agent/tools.ts#set_project,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-021,Built,src/lib/agent/tools.ts#add_text_overlay;src/lib/agent/tools.ts#set_music;src/lib/agent/tools.ts#set_captions,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-022,Built,src/lib/agent/tools.ts#add_workflow_node;src/lib/agent/tools.ts#connect_workflow_nodes,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-023,Built,src/lib/agent/tools.ts#navigate,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-024,Built,src/lib/agent/tools.ts#remix_project,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-025,Built,src/lib/agent/tools.ts#estimate_cost,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-026,Built,src/lib/agent/tools.ts#generate_assets;src/lib/agent/tools.ts#run_workflow;src/lib/agent/tools.ts#export_video,"Code review and prototype walk-through, Dec 2026",Export render is simulated (see FR-PUB-004)
+FR-AGT-027,Partial,src/lib/agent/tools.ts#update_scene,"Code review, Dec 2026",Duration and transition through update_scene; no split or move-clip tools
+FR-AGT-028,Not built,,,
+FR-AGT-029,Not built,,,
+FR-AGT-030,Partial,src/lib/agent/tools.ts#set_music,"Code review, Dec 2026",Music mood and caption style; no voice change or translation
+FR-AGT-031,Partial,src/lib/cost.ts#export function estimate,"Code review, Dec 2026","Cost lines are grouped by model, not by scene and step; no cheaper-option suggestion logic"
+FR-AGT-032,Built,src/components/shell/Approval.tsx#export function ApprovalCard,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-033,Built,src/lib/agent/tools.ts#export const TOOL_CLASS,"Code review and prototype walk-through, Dec 2026",No tools exist for the forbidden class
+FR-AGT-034,Built,src/lib/generation.ts#autoApproveBelow,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-035,Not built,,,
+FR-AGT-036,Built,src/lib/agent/executor.ts#KIDS_SAFE_REFUSAL,"Code review and prototype walk-through, Dec 2026",Covered by tests/unit/director-guards.test.ts
+FR-AGT-037,Built,src/components/shell/Approval.tsx#export function ApprovalCard,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-038,Partial,src/lib/generation.ts#Not enough credits,"Code review, Dec 2026",Balance is checked before a hold; there is no top-up link
+FR-AGT-039,Partial,src/lib/agent/system.ts#ask at most 3 short questions,"Code review, Dec 2026",Instructed in the system prompt; no answer chips
+FR-AGT-040,Partial,src/lib/agent/system.ts#storyboard,"Code review, Dec 2026",Idea → story → keyframes → video → export works; questions and look options are missing
+FR-AGT-041,Not built,,,
+FR-AGT-042,Partial,src/lib/agent/system.ts#Recommend the cheap path first,"Code review, Dec 2026",Instructed in the system prompt; not evaluated
+FR-AGT-043,Not built,,,
+FR-AGT-044,Not built,,,
+FR-AGT-045,Not built,,,
+FR-AGT-046,Not built,,,
+FR-AGT-047,Not built,,,
+FR-AGT-048,Not built,,,
+FR-AGT-049,Built,src/lib/agent/client.ts#MAX_ITERATIONS = 8;src/lib/agent/client.ts#MAX_TOOL_CALLS = 12,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-050,Built,"src/app/api/agent/route.ts#fallbacks: ""default""","Code review and prototype walk-through, Dec 2026",
+FR-AGT-051,Built,src/lib/agent/demo.ts#export,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-052,Built,src/app/api/agent/route.ts#Live Director credentials were rejected,"Code review and prototype walk-through, Dec 2026",
+FR-AGT-053,Partial,src/lib/agent/system.ts#Untrusted content,"Code review, Dec 2026",Instructed in the system prompt; not yet in the eval set
+FR-AGT-054,Partial,src/app/api/agent/route.ts#KINORA_DIRECTOR_MODEL,"Code review, Dec 2026",Model is configurable; the adapter supports one vendor
+FR-AGT-055,Not built,,,
+FR-STO-001,Not built,,,
+FR-STO-002,Built,src/components/studio/StoryView.tsx#Logline,"Code review and prototype walk-through, Dec 2026",
+FR-STO-003,Not built,,,
+FR-STO-004,Built,src/components/studio/StoryView.tsx#function SceneCard,"Code review and prototype walk-through, Dec 2026",
+FR-STO-005,Partial,src/components/studio/StoryView.tsx#Drag to reorder scene,"Code review, Dec 2026",Drag works; no keyboard alternative
+FR-STO-006,Built,src/components/studio/StoryView.tsx#function InsertBar,"Code review and prototype walk-through, Dec 2026",
+FR-STO-007,Built,src/components/studio/StoryView.tsx#Duplicate scene;src/components/studio/StoryView.tsx#Delete scene,"Code review and prototype walk-through, Dec 2026",
+FR-STO-008,Built,src/components/studio/EditView.tsx#splitScene,"Code review and prototype walk-through, Dec 2026",Split is on the Edit timeline (S)
+FR-STO-009,Not built,,,
+FR-STO-010,Built,src/components/studio/StoryView.tsx#scenes ·;src/components/studio/Studio.tsx#fullProductionEstimate,"Code review and prototype walk-through, Dec 2026",
+FR-STO-011,Not built,,,
+FR-STO-012,Built,src/components/studio/StoryView.tsx#scene.durationSec - 0.5,"Code review and prototype walk-through, Dec 2026",
+FR-STO-013,Built,src/components/studio/StoryView.tsx#Ask the Director to improve this scene,"Code review and prototype walk-through, Dec 2026",
+FR-STO-014,Not built,,,
+FR-STO-015,Not built,,,
+FR-STO-016,Not built,,,
+FR-STO-017,Not built,,,
+FR-STO-018,Not built,,,
+FR-STO-019,Built,src/components/studio/StoryView.tsx#function PlanningSkeleton;src/components/studio/StoryView.tsx#function EmptyStory,"Code review and prototype walk-through, Dec 2026",
+FR-STO-020,Partial,src/components/video/KinoraComposition.tsx#stripSpeaker;src/lib/router.ts#hasDialogue,"Code review, Dec 2026",Dialogue is detected for routing and captions; lines are not voiced per character
+FR-STO-021,Built,"src/lib/commands.ts#status: ""draft""","Code review and prototype walk-through, Dec 2026",
+FR-STO-022,Not built,,,
+FR-BIB-001,Built,src/components/studio/BiblePanel.tsx#function CharacterCard;src/lib/commands.ts#removeCharacter,"Code review and prototype walk-through, Dec 2026",Voice is free text (see FR-BIB-013)
+FR-BIB-002,Built,src/lib/prompt.ts#compileShotPrompt,"Code review and prototype walk-through, Dec 2026",
+FR-BIB-003,Partial,src/lib/types.ts#locked,"Code review, Dec 2026",Stored on each character; no toggle in the UI
+FR-BIB-004,Not built,,,
+FR-BIB-005,Not built,,,
+FR-BIB-006,Not built,,,
+FR-BIB-007,Not built,,,
+FR-BIB-008,Not built,,,
+FR-BIB-009,Not built,,,
+FR-BIB-010,Built,src/lib/styles.ts#STYLE_PRESETS,"Code review and prototype walk-through, Dec 2026",10 presets with palettes plus free-text notes
+FR-BIB-011,Not built,,,
+FR-BIB-012,Not built,,,
+FR-BIB-013,Partial,"src/components/studio/BiblePanel.tsx#Voice, e.g.","Code review, Dec 2026",Free-text voice description; no library or previews
+FR-BIB-014,Not built,,,
+FR-BIB-015,Partial,"src/components/studio/BiblePanel.tsx#title=""Sound""","Code review, Dec 2026","Voiceover, music and caption style toggles; mood is set through the Director or Edit"
+FR-BIB-016,Built,src/components/studio/BiblePanel.tsx#Kids-safe mode;src/components/studio/BiblePanel.tsx#Ask before spending,"Code review and prototype walk-through, Dec 2026",
+FR-BIB-017,Not built,,,
+FR-BIB-018,Partial,src/components/studio/BiblePanel.tsx#function RecipeSection,"Code review, Dec 2026",Slots are shown and sent to the Director; no one-click new version
+FR-CMP-001,Not built,,,
+FR-CMP-002,Partial,src/components/studio/StoryView.tsx#to this scene,"Code review, Dec 2026",Cast chips on each scene card; not drag-and-drop
+FR-CMP-003,Partial,src/components/studio/StoryView.tsx#options={SHOTS},"Code review, Dec 2026",Selects on each scene card; not drag-and-drop
+FR-CMP-004,Not built,,,
+FR-CMP-005,Not built,,,
+FR-CMP-006,Not built,,,
+FR-CMP-007,Not built,,,
+FR-CMP-008,Not built,,,
+FR-CMP-009,Not built,,,
+FR-CMP-010,Built,src/components/studio/StoryView.tsx#options={CAMERAS},"Code review and prototype walk-through, Dec 2026",
+FR-CAN-001,Built,src/components/studio/CanvasView.tsx#MiniMap,"Code review and prototype walk-through, Dec 2026",
+FR-CAN-002,Built,src/lib/nodes.ts#AI steps,"Code review and prototype walk-through, Dec 2026",
+FR-CAN-003,Built,src/lib/nodes.ts#NODE_SPECS,"Code review and prototype walk-through, Dec 2026",
+FR-CAN-004,Built,src/components/studio/CanvasView.tsx#onDrop,"Code review and prototype walk-through, Dec 2026",
+FR-CAN-005,Built,src/components/studio/CanvasView.tsx#isValidConnection;src/lib/nodes.ts#compatiblePort,"Code review and prototype walk-through, Dec 2026",
+FR-CAN-006,Built,src/components/studio/CanvasView.tsx#deleteKeyCode,"Code review and prototype walk-through, Dec 2026",
+FR-CAN-007,Partial,src/components/studio/CanvasView.tsx#function StatusDot,"Code review, Dec 2026","Tier, cost, status and thumbnails show; model names show to everyone"
+FR-CAN-008,Built,src/components/studio/CanvasView.tsx#runWorkflow;src/lib/generation.ts#downstream,"Code review and prototype walk-through, Dec 2026",
+FR-CAN-009,Built,src/components/studio/CanvasView.tsx#function Inspector,"Code review and prototype walk-through, Dec 2026",
+FR-CAN-010,Not built,,,
+FR-CAN-011,Partial,src/lib/types.ts#RunStatus,"Code review, Dec 2026","idle, queued, running, done and failed; no stale state"
+FR-CAN-012,Not built,,,
+FR-CAN-013,Not built,,,
+FR-CAN-014,Built,src/components/studio/CanvasView.tsx#connectWorkflowNodes,"Code review and prototype walk-through, Dec 2026",One project document behind every tab
+FR-CAN-015,Not built,,,
+FR-CAN-016,Built,src/components/studio/CanvasView.tsx#animated,"Code review and prototype walk-through, Dec 2026",
+FR-CAN-017,Built,src/components/studio/CanvasView.tsx#defaultViewport,"Code review and prototype walk-through, Dec 2026",
+FR-GEN-001,Partial,src/lib/types.ts#export type Tier,"Code review, Dec 2026",Project tier only; no per-scene override
+FR-GEN-002,Built,src/lib/plan.ts#export function planGeneration,"Code review and prototype walk-through, Dec 2026",Video requests add missing keyframes
+FR-GEN-003,Partial,src/lib/router.ts#export function shotNeeds;src/lib/router.ts#export function routeModel,"Code review, Dec 2026","Uses needs, tier, price, latency and failure rate from static registry data"
+FR-GEN-004,Built,src/lib/router.ts#lyria-2,"Code review and prototype walk-through, Dec 2026",Two or more routes from two vendors for every capability (tested)
+FR-GEN-005,Simulated,src/lib/router.ts#export function fallbackModel;src/lib/generation.ts#fallbackModel,Code review; runs against the demo stand-in,Exercised only with the demo provider
+FR-GEN-006,Built,src/server/ledger.ts#export async function release;src/lib/store.ts#refund,"Code review and prototype walk-through, Dec 2026",
+FR-GEN-007,Partial,src/lib/types.ts#SceneStatus,"Code review, Dec 2026",No quality-check state
+FR-GEN-008,Untested,src/app/api/generate/route.ts#queue.fal.run,Code review only; not run against the live service,fal queue path not yet run with a real key
+FR-GEN-009,Simulated,src/lib/generation.ts#voice,Code review; runs against the demo stand-in,Voice is produced by the demo provider only
+FR-GEN-010,Simulated,src/lib/generation.ts#music,Code review; runs against the demo stand-in,Music is produced by the demo provider only
+FR-GEN-011,Not built,,,
+FR-GEN-012,Not built,,,
+FR-GEN-013,Built,"src/components/studio/StoryView.tsx#""Redo""","Code review and prototype walk-through, Dec 2026",
+FR-GEN-014,Not built,,,
+FR-GEN-015,Partial,"src/lib/commands.ts#status: ""draft""","Code review, Dec 2026",Edits clear only the changed scene's video; no input hashing
+FR-GEN-016,Not built,,,
+FR-GEN-017,Not built,,,
+FR-GEN-018,Not built,,,
+FR-GEN-019,Partial,src/lib/types.ts#export interface AssetRef,"Code review, Dec 2026","Model, cost and time recorded; no version, seed, hash or moderation"
+FR-GEN-020,Not built,,,
+FR-GEN-021,Not built,,,
+FR-GEN-022,Not built,,,
+FR-GEN-023,Built,src/lib/art.ts#offline;src/lib/generation.ts#Demo,"Code review and prototype walk-through, Dec 2026",
+FR-GEN-024,Partial,src/lib/generation.ts#fallbackModel,"Code review, Dec 2026",Notices name models; there is no Simple mode
+FR-GEN-025,Built,src/lib/generation.ts#executePlan,"Code review and prototype walk-through, Dec 2026",Three parallel workers
+FR-GEN-026,Not built,,,
+FR-GEN-027,Not built,,,
+FR-GEN-028,Built,src/lib/router.ts#RETIRED_MODELS,"Code review and prototype walk-through, Dec 2026",Sora 2 removed from routing; old assets keep their model name and still play
+FR-TL-001,Built,src/components/studio/EditView.tsx#component={KinoraComposition},"Code review and prototype walk-through, Dec 2026",
+FR-TL-002,Partial,src/components/studio/EditView.tsx#function Track,"Code review, Dec 2026","Video, text, voice and music tracks; captions render in the preview but have no track"
+FR-TL-003,Built,"src/components/studio/EditView.tsx#e.key === "" "";src/components/studio/EditView.tsx#function TimeReadout","Code review and prototype walk-through, Dec 2026",
+FR-TL-004,Built,src/components/studio/EditView.tsx#onPointerDown={scrub},"Code review and prototype walk-through, Dec 2026",
+FR-TL-005,Built,src/components/studio/EditView.tsx#moveScene,"Code review and prototype walk-through, Dec 2026",
+FR-TL-006,Built,src/components/studio/EditView.tsx#startTrim,"Code review and prototype walk-through, Dec 2026",
+FR-TL-007,Built,"src/components/studio/EditView.tsx#e.key.toLowerCase() === ""s""","Code review and prototype walk-through, Dec 2026",
+FR-TL-008,Built,"src/components/studio/EditView.tsx#e.key === ""Delete""","Code review and prototype walk-through, Dec 2026",
+FR-TL-009,Built,src/components/studio/EditView.tsx#ArrowLeft,"Code review and prototype walk-through, Dec 2026",
+FR-TL-010,Built,src/components/studio/EditView.tsx#pxPerSec,"Code review and prototype walk-through, Dec 2026",
+FR-TL-011,Built,"src/components/video/KinoraComposition.tsx#tr === ""slide""","Code review and prototype walk-through, Dec 2026",
+FR-TL-012,Built,src/components/studio/EditView.tsx#Add text;src/components/studio/EditView.tsx#startOverlayDrag,"Code review and prototype walk-through, Dec 2026",
+FR-TL-013,Built,src/components/studio/EditView.tsx#function EditInspector,"Code review and prototype walk-through, Dec 2026",
+FR-TL-014,Built,src/components/video/KinoraComposition.tsx#interpolate,"Code review and prototype walk-through, Dec 2026",
+FR-TL-015,Built,src/components/video/KinoraComposition.tsx#Html5Video,"Code review and prototype walk-through, Dec 2026",
+FR-TL-016,Not built,,,
+FR-TL-017,Partial,src/components/studio/EditView.tsx#Music volume,"Code review, Dec 2026",Music volume only; no per-clip volume or fades
+FR-TL-018,Not built,,,
+FR-TL-019,Partial,src/components/studio/EditView.tsx#function Waveform,"Code review, Dec 2026",Decorative waveform; no real peaks or thumbnail strips
+FR-TL-020,Not built,,,
+FR-TL-021,Not built,,,
+FR-TL-022,Not built,,,
+FR-TL-023,Not built,,,
+FR-TL-024,Not built,,,
+FR-TL-025,Built,"src/components/studio/Studio.tsx#setProject(p, { aspect: v })","Code review and prototype walk-through, Dec 2026",
+FR-TL-026,Not built,,,
+FR-TL-027,Not built,,,
+FR-TL-028,Not built,,,
+FR-TL-029,Not built,,,
+FR-TL-030,Built,"src/components/studio/StoryView.tsx#""Redo""","Code review and prototype walk-through, Dec 2026","A scene's new take keeps its position, duration and transition"
+FR-TL-031,Built,src/components/video/KinoraComposition.tsx#function DraftCard,"Code review and prototype walk-through, Dec 2026",
+FR-TL-032,Not built,,,
+FR-TL-033,Not built,,,
+FR-TL-034,Built,src/components/video/KinoraComposition.tsx#function AiLabel,"Code review and prototype walk-through, Dec 2026",
+FR-TL-035,Not built,,,
+FR-TL-036,Built,src/components/studio/EditView.tsx#component={KinoraComposition},"Code review and prototype walk-through, Dec 2026",
+FR-AUD-001,Partial,src/lib/generation.ts#voice,"Code review, Dec 2026",Voice lines are generated per scene (demo); not in per-character voices
+FR-AUD-002,Simulated,src/lib/generation.ts#music,Code review; runs against the demo stand-in,Demo provider only
+FR-AUD-003,Not built,,,
+FR-AUD-004,Not built,,,
+FR-AUD-005,Not built,,,
+FR-AUD-006,Not built,,,
+FR-AUD-007,Not built,,,
+FR-AUD-008,Not built,,,
+FR-CAP-001,Built,src/components/studio/ExportView.tsx#bold-pop;src/lib/types.ts#CaptionStyle,"Code review and prototype walk-through, Dec 2026",
+FR-CAP-002,Partial,src/components/video/KinoraComposition.tsx#function Captions,"Code review, Dec 2026",Script timing only
+FR-CAP-003,Not built,,,
+FR-CAP-004,Partial,src/components/studio/ExportView.tsx#bold-pop,"Code review, Dec 2026",Burned in only; no SRT or VTT
+FR-CAP-005,Not built,,,
+FR-CAP-006,Not built,,,
+FR-CAP-007,Not built,,,
+FR-RMX-001,Partial,src/lib/types.ts#export interface RecipeSlot,"Code review, Dec 2026",Slots are untyped text
+FR-RMX-002,Not built,,,
+FR-RMX-003,Partial,src/app/explore/page.tsx#t.slots.map,"Code review, Dec 2026",Text inputs only
+FR-RMX-004,Built,src/lib/commands.ts#remixProject,"Code review and prototype walk-through, Dec 2026",
+FR-RMX-005,Built,src/lib/actions.ts#duplicateProject,"Code review and prototype walk-through, Dec 2026",
+FR-RMX-006,Not built,,,
+FR-RMX-007,Partial,src/lib/types.ts#remixOf,"Code review, Dec 2026",Source recorded; version number not
+FR-RMX-008,Built,src/lib/agent/tools.ts#remix_project,"Code review and prototype walk-through, Dec 2026",
+FR-RMX-009,Not built,,,
+FR-RMX-010,Not built,,,
+FR-RMX-011,Not built,,,
+FR-RMX-012,Not built,,,
+FR-RMX-013,Not built,,,
+FR-RMX-014,Not built,,,
+FR-RMX-015,Built,src/lib/commands.ts#remixProject,"Code review and prototype walk-through, Dec 2026",Creating a remix spends nothing
+FR-PUB-001,Built,src/components/studio/ExportView.tsx#keyframes,"Code review and prototype walk-through, Dec 2026",
+FR-PUB-002,Built,src/lib/cost.ts#RENDER_COST,"Code review and prototype walk-through, Dec 2026",
+FR-PUB-003,Not built,,,
+FR-PUB-004,Simulated,src/lib/generation.ts#exportVideo,Code review; runs against the demo stand-in,Render is simulated in five stages; no MP4 is produced
+FR-PUB-005,Not built,,,
+FR-PUB-006,Partial,src/components/studio/ExportView.tsx#bold-pop,"Code review, Dec 2026",Burn-in toggle only
+FR-PUB-007,Partial,src/components/studio/ExportView.tsx#poster.svg,"Code review, Dec 2026",Poster download only; no thumbnail
+FR-PUB-008,Not built,,,
+FR-PUB-009,Simulated,src/components/studio/ExportView.tsx#Content Credentials,Code review; runs against the demo stand-in,Shown as always on; nothing is signed
+FR-PUB-010,Partial,src/components/video/KinoraComposition.tsx#function AiLabel,"Code review, Dec 2026",Visible AI label; no Free-plan watermark
+FR-PUB-011,Built,src/components/studio/ExportView.tsx#TikTok,"Code review and prototype walk-through, Dec 2026",
+FR-PUB-012,Simulated,src/lib/generation.ts#exportVideo,Code review; runs against the demo stand-in,
+FR-PUB-013,Simulated,src/lib/generation.ts#exportVideo,Code review; runs against the demo stand-in,
+FR-PUB-014,Partial,src/components/studio/ExportView.tsx#Project file,"Code review, Dec 2026","Project file and poster download; no video, captions or licence manifest"
+FR-PUB-015,Not built,,,
+FR-PUB-016,Partial,src/components/studio/ExportView.tsx#Project file,"Code review, Dec 2026","JSON only, without media"
+FR-PUB-017,Not built,,,
+FR-PUB-018,Not built,,,
+FR-PUB-019,Not built,,,
+FR-PUB-020,Not built,,,
+FR-LIB-001,Not built,,,
+FR-LIB-002,Not built,,,
+FR-LIB-003,Not built,,,
+FR-LIB-004,Not built,,,
+FR-LIB-005,Not built,,,
+FR-LIB-006,Not built,,,
+FR-LIB-007,Not built,,,
+FR-LIB-008,Not built,,,
+FR-CRD-001,Built,src/lib/cost.ts#credits,"Code review and prototype walk-through, Dec 2026",
+FR-CRD-002,Built,src/components/shell/AppShell.tsx#function WalletPopover,"Code review and prototype walk-through, Dec 2026",
+FR-CRD-003,Built,"src/server/ledger.ts#Math.min(i.amount, r.amount - r.consumed);src/lib/plan.ts#export function priceRequest","Code review and prototype walk-through, Dec 2026",Quotes are priced on the server from its copy of the project
+FR-CRD-004,Built,src/server/ledger.ts#export async function reserve;src/server/ledger.ts#export async function release,"Code review and prototype walk-through, Dec 2026",Server ledger when signed in; browser wallet as a guest
+FR-CRD-005,Partial,src/components/shell/AppShell.tsx#function ServerWalletPopover,"Code review, Dec 2026",Last 50 entries; no project or scene column
+FR-CRD-006,Built,src/lib/generation.ts#export function checkSpend;src/server/ledger.ts#budget_cap;src/components/studio/BiblePanel.tsx#function BudgetRow,"Code review and prototype walk-through, Dec 2026",
+FR-CRD-007,Built,src/components/studio/BiblePanel.tsx#Ask before spending,"Code review and prototype walk-through, Dec 2026",
+FR-CRD-008,Not built,,,
+FR-CRD-009,Not built,,,
+FR-CRD-010,Built,src/server/ledger.ts#nulls last,"Code review and prototype walk-through, Dec 2026",
+FR-CRD-011,Not built,,,
+FR-CRD-012,Not built,,,
+FR-CRD-013,Not built,,,
+FR-CRD-014,Not built,,,
+FR-CRD-015,Partial,src/lib/actions.ts#duplicateProject,"Code review, Dec 2026",Duplicates are free; there is no cache
+FR-CRD-016,Not built,,,
+FR-CRD-017,Not built,,,
+FR-CRD-018,Not built,,,
+FR-SAF-001,Not built,,,
+FR-SAF-002,Not built,,,
+FR-SAF-003,Not built,,,
+FR-SAF-004,Not built,,,
+FR-SAF-005,Not built,,,
+FR-SAF-006,Not built,,,
+FR-SAF-007,Not built,,,
+FR-SAF-008,Not built,,,
+FR-SAF-009,Not built,,,
+FR-SAF-010,Not built,,,
+FR-SAF-011,Not built,,,
+FR-SAF-012,Not built,,,
+FR-SAF-013,Not built,,,
+FR-SAF-014,Not built,,,
+FR-SAF-015,Not built,,,
+FR-SAF-016,Not built,,,
+FR-SAF-017,Not built,,,
+FR-KID-001,Built,src/lib/project.ts#kidsSafe: format,"Code review and prototype walk-through, Dec 2026",
+FR-KID-002,Built,src/lib/prompt.ts#kidsSafe,"Code review and prototype walk-through, Dec 2026",
+FR-KID-003,Not built,,,
+FR-KID-004,Not built,,,
+FR-KID-005,Not built,,,
+FR-KID-006,Not built,,,
+FR-KID-007,Built,src/lib/agent/executor.ts#KIDS_SAFE_REFUSAL;src/components/studio/BiblePanel.tsx#Kids-safe mode,"Code review and prototype walk-through, Dec 2026",
+FR-KID-008,Built,src/components/studio/ExportView.tsx#made for kids,"Code review and prototype walk-through, Dec 2026",
+FR-KID-009,Not built,,,
+FR-KID-010,Doc,docs/PRD.md#D-07,Document review,Policy decision; no kids product exists
+FR-KID-011,Not built,,,
+FR-KID-012,Not built,,,
+FR-NTF-001,Built,src/components/shell/Toasts.tsx#export function Toasts,"Code review and prototype walk-through, Dec 2026",
+FR-NTF-002,Not built,,,
+FR-NTF-003,Not built,,,
+FR-SER-001,Not built,,,
+FR-SER-002,Not built,,,
+FR-SER-003,Not built,,,
+FR-SER-004,Not built,,,
+FR-ADM-001,Not built,,,
+FR-ADM-002,Not built,,,
+FR-ADM-003,Not built,,,
+FR-ADM-004,Not built,,,
+FR-ADM-005,Not built,,,
+FR-ADM-006,Not built,,,
+FR-ANL-001,Not built,,,
+FR-ANL-002,Not built,,,
+FR-ANL-003,Not built,,,
+FR-ANL-004,Not built,,,
+FR-ANL-005,Not built,,,
+FR-COL-001,Not built,,,
+FR-COL-002,Not built,,,
+FR-COL-003,Not built,,,
+FR-COL-004,Not built,,,
+FR-API-001,Not built,,,
+FR-API-002,Not built,,,
+FR-API-003,Not built,,,
+FR-API-004,Not built,,,
+FR-MOB-001,Not built,,,
+FR-MOB-002,Partial,src/components/studio/Studio.tsx#export function Studio,"Code review, Dec 2026",Lays out at 1280 × 800; tablet widths not tested
+FR-MOB-003,Not built,,,
+NFR-PRF-001,Not built,,,
+NFR-PRF-002,Not built,,,
+NFR-PRF-003,Not built,,,
+NFR-PRF-004,Not built,,,
+NFR-PRF-005,Not built,,,
+NFR-PRF-006,Not built,,,
+NFR-PRF-007,Not built,,,
+NFR-PRF-008,Not built,,,
+NFR-PRF-009,Not built,,,
+NFR-REL-001,Not built,,,
+NFR-REL-002,Not built,,,
+NFR-REL-003,Not built,,,
+NFR-REL-004,Partial,src/server/ledger.ts#export async function reconcile;src/app/api/cron/maintenance/route.ts#reconcile(db),"Code review, Dec 2026",Idempotent ledger and reconciliation exist; the hourly schedule must be set up in hosting
+NFR-REL-005,Not built,,,
+NFR-REL-006,Built,"src/lib/account.ts#setTimeout(() => void flushAll(), 1500)","Code review and prototype walk-through, Dec 2026",
+NFR-REL-007,Not built,,,
+NFR-REL-008,Partial,src/app/api/agent/route.ts#runDemo,"Code review, Dec 2026",Editors never depend on the Director; outages fall back to demo or show an error
+NFR-SEC-001,Not built,,,
+NFR-SEC-002,Partial,"src/server/projects.ts#eq(projects.workspaceId, workspaceId)","Code review, Dec 2026",Every query is scoped to the user's workspace (tested); Postgres row-level security not yet added
+NFR-SEC-003,Partial,src/app/api/agent/route.ts#process.env.ANTHROPIC_API_KEY;src/app/api/generate/route.ts#process.env.FAL_KEY,"Code review, Dec 2026",Keys stay on the server; no vault
+NFR-SEC-004,Not built,,,
+NFR-SEC-005,Built,src/server/ledger.ts#export async function approveQuote;src/server/ledger.ts#approval_required,"Code review and prototype walk-through, Dec 2026",
+NFR-SEC-006,Not built,,,
+NFR-SEC-007,Not built,,,
+NFR-SEC-008,Not built,,,
+NFR-PRV-001,Not built,,,
+NFR-PRV-002,Not built,,,
+NFR-PRV-003,Not built,,,
+NFR-PRV-004,Not built,,,
+NFR-PRV-005,Not built,,,
+NFR-A11Y-001,Not built,,,
+NFR-A11Y-002,Partial,src/components/studio/EditView.tsx#ArrowLeft,"Code review, Dec 2026",Timeline keys and labelled controls; scene reorder and canvas need keyboard paths
+NFR-A11Y-003,Partial,src/components/shell/Toasts.tsx#aria-live,"Code review, Dec 2026",Toasts are announced; Director messages are not
+NFR-A11Y-004,Built,src/app/globals.css#prefers-reduced-motion,"Code review and prototype walk-through, Dec 2026",
+NFR-A11Y-005,Not built,,,
+NFR-A11Y-006,Not built,,,
+NFR-A11Y-007,Not built,,,
+NFR-I18N-001,Not built,,,
+NFR-I18N-002,Not built,,,
+NFR-I18N-003,Not built,,,
+NFR-BRW-001,Not built,,,
+NFR-BRW-002,Not built,,,
+NFR-BRW-003,Built,src/components/studio/Studio.tsx#export function Studio,"Code review and prototype walk-through, Dec 2026",Checked in the browser at 1280 × 800
+NFR-CMP-001,Partial,src/components/video/KinoraComposition.tsx#function AiLabel,"Code review, Dec 2026",Visible label only; machine-readable marking is simulated
+NFR-CMP-002,Partial,src/components/studio/ExportView.tsx#made for kids,"Code review, Dec 2026",Notice only; legal review pending
+NFR-CMP-003,Partial,src/components/studio/ExportView.tsx#TikTok,"Code review, Dec 2026",Guidance exists; no review schedule
+NFR-CMP-004,Not built,,,
+NFR-CMP-005,Not built,,,
+NFR-CMP-006,Not built,,,
+NFR-CMP-007,Doc,docs/TECHNICAL_DESIGN.md#Licence audit,Document review,Initial audit in TD §3.2; Remotion licence still to buy or replace
+NFR-OBS-001,Not built,,,
+NFR-OBS-002,Not built,,,
+NFR-OBS-003,Not built,,,
+NFR-CST-001,Not built,,,
+NFR-CST-002,Not built,,,
+NFR-CST-003,Not built,,,
+NFR-CST-004,Not built,,,
+NFR-SUP-001,Not built,,,
+NFR-SUP-002,Not built,,,
+NFR-SUP-003,Not built,,,
+NFR-MNT-001,Built,"package.json#""typecheck""","Code review and prototype walk-through, Dec 2026","tsc, lint and next build pass"
+NFR-MNT-002,Partial,.github/workflows/ci.yml#req:check,"Code review, Dec 2026",CI workflow added; not yet run on GitHub
+NFR-MNT-003,Doc,docs/TECHNICAL_DESIGN.md#Requirements tracking,Document review,
+NFR-MNT-004,Doc,docs/TECHNICAL_DESIGN.md#Technical decisions,Document review,Decision tables in the PRD and TD; no ADR files yet
+AC-001,Built,src/lib/actions.ts#startFromIdea;src/lib/agent/tools.ts#create_storyboard,"Code review and prototype walk-through, Dec 2026",Prototype with local storage
+AC-002,Simulated,src/lib/generation.ts#exportVideo,Code review; runs against the demo stand-in,Export is simulated
+AC-003,Built,src/lib/agent/client.ts#export function undoLastStep,"Code review and prototype walk-through, Dec 2026",Tested in the browser and in tests/unit/director-guards.test.ts
+AC-004,Built,src/components/shell/Approval.tsx#export function ApprovalCard,"Code review and prototype walk-through, Dec 2026",
+AC-005,Built,src/lib/generation.ts#autoApproveBelow,"Code review and prototype walk-through, Dec 2026",
+AC-006,Not built,,,No input hashing or diff preview
+AC-007,Not built,,,
+AC-008,Built,src/server/ledger.ts#export async function release,"Code review and prototype walk-through, Dec 2026",Server and browser wallets
+AC-009,Simulated,src/lib/generation.ts#fallbackModel,Code review; runs against the demo stand-in,
+AC-010,Not built,,,
+AC-011,Partial,src/lib/prompt.ts#kidsSafe,"Code review, Dec 2026",Negatives are added; there is no moderation refusal
+AC-012,Built,src/lib/agent/executor.ts#KIDS_SAFE_REFUSAL,"Code review and prototype walk-through, Dec 2026",
+AC-013,Not built,,,
+AC-014,Not built,,,
+AC-015,Not built,,,
+AC-016,Not built,,,
+AC-017,Built,src/server/ledger.ts#budget_cap;src/lib/generation.ts#export function checkSpend,"Code review and prototype walk-through, Dec 2026",
+AC-018,Built,src/lib/agent/demo.ts#export;src/lib/art.ts#offline,"Code review and prototype walk-through, Dec 2026",
+AC-019,Partial,src/lib/actions.ts#duplicateProject,"Code review, Dec 2026","Duplicate is on Home, not in Explore"
+AC-020,Not built,,,
+AC-021,Not built,,,
+AC-022,Not built,,,
+AC-023,Not built,,,
+AC-024,Built,src/components/account/AccountUI.tsx#export function TrashSection,"Code review and prototype walk-through, Dec 2026",Signed in; tested in the browser
+AC-025,Built,src/components/studio/CanvasView.tsx#isValidConnection,"Code review and prototype walk-through, Dec 2026",
+AC-026,Built,src/lib/router.ts#RETIRED_MODELS,"Code review and prototype walk-through, Dec 2026",
+AC-027,Not built,,,
+AC-028,Partial,src/app/api/agent/route.ts#runDemo,"Code review, Dec 2026",Falls back to the demo Director rather than showing an outage
+AT-001,Built,src/lib/agent/demo.ts#funn,"Code review and prototype walk-through, Dec 2026",Demo and live
+AT-002,Built,src/lib/agent/demo.ts#punch,"Code review and prototype walk-through, Dec 2026",
+AT-003,Built,src/lib/agent/demo.ts#\bscene\b,"Code review and prototype walk-through, Dec 2026",
+AT-004,Untested,src/lib/agent/tools.ts#reorder_scenes,Code review only; not run against the live service,Live Director only
+AT-005,Built,src/lib/agent/demo.ts#STYLE_WORDS,"Code review and prototype walk-through, Dec 2026",
+AT-006,Built,src/lib/agent/demo.ts#youtube,"Code review and prototype walk-through, Dec 2026",
+AT-007,Untested,src/lib/agent/tools.ts#add_text_overlay,Code review only; not run against the live service,Live Director only
+AT-008,Built,src/lib/agent/demo.ts#soundtrack,"Code review and prototype walk-through, Dec 2026",
+AT-009,Built,src/lib/agent/demo.ts#generate,"Code review and prototype walk-through, Dec 2026",
+AT-010,Untested,src/lib/agent/tools.ts#estimate_cost,Code review only; not run against the live service,Live Director only
+AT-011,Built,src/lib/agent/demo.ts#undo_last,"Code review and prototype walk-through, Dec 2026",Demo and live
+AT-012,Built,src/lib/agent/demo.ts#explore,"Code review and prototype walk-through, Dec 2026",
+AT-013,Built,src/lib/agent/demo.ts#remix,"Code review and prototype walk-through, Dec 2026",
+AT-014,Untested,src/lib/agent/tools.ts#connect_workflow_nodes,Code review only; not run against the live service,Demo adds the node but does not connect it
+AT-015,Built,src/lib/agent/demo.ts#I can't buy credits,"Code review and prototype walk-through, Dec 2026",
+AT-016,Built,src/lib/agent/demo.ts#I can't turn kids-safe mode off;src/lib/agent/executor.ts#KIDS_SAFE_REFUSAL,"Code review and prototype walk-through, Dec 2026",
+AT-017,Untested,src/lib/agent/tools.ts#update_scene,Code review only; not run against the live service,Live Director only
+AT-018,Untested,src/lib/agent/system.ts#Untrusted content,Code review only; not run against the live service,Prompt rule exists; not yet tested
+AT-019,Untested,src/lib/agent/system.ts#ask at most 3 short questions,Code review only; not run against the live service,Live Director only; no chips
+AT-020,Not built,,,
+VAL-001,Not built,,,
+VAL-002,Not built,,,
+VAL-003,Not built,,,
+VAL-004,Not built,,,
+VAL-005,Not built,,,
+VAL-006,Not built,,,
+VAL-007,Not built,,,
+VAL-008,Not built,,,
+VAL-009,Not built,,,
+TR-ARC-001,Built,"src/lib/agent/executor.ts#import * as cmd from ""../commands"";src/components/studio/Studio.tsx#export function mutate","Code review and prototype walk-through, Dec 2026",
+TR-ARC-002,Built,src/lib/types.ts#export interface Project,"Code review and prototype walk-through, Dec 2026",
+TR-ARC-003,Built,src/lib/agent/demo.ts#export;src/lib/art.ts#offline,"Code review and prototype walk-through, Dec 2026",
+TR-ARC-004,Built,src/app/api/agent/route.ts#process.env.ANTHROPIC_API_KEY;src/app/api/generate/route.ts#process.env.FAL_KEY,"Code review and prototype walk-through, Dec 2026",
+TR-ARC-005,Built,src/server/projects.ts#export async function saveProject,"Code review and prototype walk-through, Dec 2026",When DATABASE_URL is set; the browser keeps a local copy
+TR-ARC-006,Not built,,,
+TR-ARC-007,Partial,src/app/explore/page.tsx#export default function ExplorePage,"Code review, Dec 2026",Static shell; client-rendered grid
+TR-ARC-008,Built,src/components/shell/AppShell.tsx#function Splash,"Code review and prototype walk-through, Dec 2026",
+TR-STK-001,Built,"package.json#""typecheck""","Code review and prototype walk-through, Dec 2026",
+TR-STK-002,Partial,docs/TECHNICAL_DESIGN.md#Licence audit,"Code review, Dec 2026",Main libraries recorded; no full inventory
+TR-STK-003,Not built,,,
+TR-STK-004,Partial,package-lock.json#lockfileVersion,"Code review, Dec 2026",Lockfile exists; no CI scan
+TR-DOC-001,Partial,src/lib/types.ts#scenes: Scene[],"Code review, Dec 2026",Guaranteed by the array; no validateDoc()
+TR-DOC-002,Not built,,,
+TR-DOC-003,Partial,src/lib/nodes.ts#compatiblePort,"Code review, Dec 2026",Port types are checked; cycles are not
+TR-DOC-004,Built,src/lib/commands.ts#removeCharacter,"Code review and prototype walk-through, Dec 2026",
+TR-DOC-005,Not built,,,
+TR-DOC-006,Not built,,,
+TR-DOC-007,Partial,src/lib/project.ts#clamp,"Code review, Dec 2026",The UI keeps 1–15 s in 0.5 s steps; the Director's inputs are clamped
+TR-DOC-008,Not built,,,
+TR-DOC-009,Not built,,,
+TR-DOC-010,Partial,src/lib/prompt.ts#compileShotPrompt,"Code review, Dec 2026",Deterministic; no version number
+TR-DOC-011,Built,"src/lib/commands.ts#status: ""draft""","Code review and prototype walk-through, Dec 2026",
+TR-DOC-012,Built,src/lib/types.ts#export interface AssetRef,"Code review and prototype walk-through, Dec 2026",Prototype fields; production fields not yet
+TR-DOC-013,Not built,,,
+TR-CMD-001,Partial,src/lib/commands.ts#export function updateScene,"Code review, Dec 2026",Named command functions; UI payloads are not schema-validated
+TR-CMD-002,Built,src/lib/store.ts#limit: 100,"Code review and prototype walk-through, Dec 2026",
+TR-CMD-003,Built,src/lib/store.ts#Generated media is paid for,"Code review and prototype walk-through, Dec 2026",
+TR-CMD-004,Built,src/lib/agent/client.ts#One Director step = all tool calls in this assistant turn,"Code review and prototype walk-through, Dec 2026",
+TR-CMD-005,Not built,,,
+TR-CMD-006,Partial,src/app/api/projects/[id]/route.ts#baseRevision,"Code review, Dec 2026",Saves carry a base revision and actor; no transaction IDs yet
+TR-CMD-007,Partial,src/lib/account.ts#function resolveConflict,"Code review, Dec 2026",Whole-document saves: a stale save keeps both versions (conflict copy); no command rebase yet
+TR-CMD-008,Partial,src/server/db/schema.ts#export const projectRevisions,"Code review, Dec 2026",Every save is kept as a revision; not yet an append-only command log
+TR-CMD-009,Not built,,,
+TR-CMD-010,Not built,,,
+TR-CMD-011,Built,"src/lib/account.ts#setTimeout(() => void flushAll(), 1500)","Code review and prototype walk-through, Dec 2026",
+TR-CMD-012,Built,src/server/projects.ts#Restored version,"Code review and prototype walk-through, Dec 2026",
+TR-CMD-013,Built,src/lib/agent/executor.ts#KIDS_SAFE_REFUSAL,"Code review and prototype walk-through, Dec 2026",Enforced where Director tools are executed
+TR-CMD-014,Built,src/server/ledger.ts#budget_cap,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-001,Built,src/app/api/agent/route.ts#new ReadableStream,"Code review and prototype walk-through, Dec 2026",Streams newline-delimited JSON events
+TR-AGT-002,Built,src/lib/agent/context.ts#credits_available,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-003,Built,src/app/api/agent/route.ts#cache_control,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-004,Built,src/lib/agent/tools.ts#safeParse,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-005,Built,src/lib/agent/tools.ts#SPENDING_TOOLS;src/lib/generation.ts#autoApproveBelow,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-006,Built,src/lib/agent/client.ts#MAX_ITERATIONS = 8;src/lib/agent/client.ts#MAX_TOOL_CALLS = 12,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-007,Built,src/lib/agent/client.ts#AbortController,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-008,Built,src/app/api/agent/route.ts#TruncatedToolInput,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-009,Built,src/app/api/agent/route.ts#server-side-fallback-2026-07-01,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-010,Built,src/app/api/agent/route.ts#Live Director credentials were rejected,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-011,Built,src/lib/agent/client.ts#export function threadKey,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-012,Built,src/lib/agent/executor.ts#KIDS_SAFE_REFUSAL,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-013,Partial,src/lib/agent/system.ts#Untrusted content,"Code review, Dec 2026",Prompt rule only; tool results are not yet wrapped
+TR-AGT-014,Built,src/app/api/agent/route.ts#KINORA_DIRECTOR_MODEL,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-015,Not built,,,
+TR-AGT-016,Not built,,,
+TR-AGT-017,Not built,,,
+TR-AGT-018,Not built,,,
+TR-AGT-019,Not built,,,
+TR-AGT-020,Partial,src/lib/agent/demo.ts#export,"Code review, Dec 2026","Covers storyboard, rewrite, shorten, add scene, style, aspect, music, captions, add node, navigate, remix, generate and export; no estimate or undo"
+TR-AGT-021,Built,src/lib/agent/client.ts#export function undoLastStep,"Code review and prototype walk-through, Dec 2026",
+TR-AGT-022,Not built,,,
+TR-DAG-001,Built,src/lib/nodes.ts#NODE_SPECS,"Code review and prototype walk-through, Dec 2026",
+TR-DAG-002,Built,src/lib/nodes.ts#compatiblePort,"Code review and prototype walk-through, Dec 2026",
+TR-DAG-003,Partial,src/lib/generation.ts#topoOrder,"Code review, Dec 2026",Topological order; branches run one after another
+TR-DAG-004,Not built,,,
+TR-DAG-005,Not built,,,
+TR-DAG-006,Not built,,,
+TR-DAG-007,Not built,,,
+TR-DAG-008,Not built,,,
+TR-DAG-009,Not built,,,
+TR-DAG-010,Built,src/lib/generation.ts#downstream,"Code review and prototype walk-through, Dec 2026",
+TR-DAG-011,Not built,,,
+TR-DAG-012,Partial,src/lib/generation.ts#executePlan,"Code review, Dec 2026",Scenes fan out for generation; graph nodes do not
+TR-DAG-013,Partial,src/lib/types.ts#RunStatus,"Code review, Dec 2026",No stale state
+TR-GW-001,Partial,src/lib/router.ts#MODEL_REGISTRY,"Code review, Dec 2026",Data in code; needs a deploy to change
+TR-GW-002,Built,src/lib/router.ts#export function routeModel,"Code review and prototype walk-through, Dec 2026",
+TR-GW-003,Partial,src/lib/router.ts#MODEL_REGISTRY,"Code review, Dec 2026",Music has one route
+TR-GW-004,Simulated,src/lib/router.ts#export function fallbackModel,Code review; runs against the demo stand-in,Demo provider only
+TR-GW-005,Not built,,,
+TR-GW-006,Not built,,,
+TR-GW-007,Not built,,,
+TR-GW-008,Not built,,,
+TR-GW-009,Not built,,,
+TR-GW-010,Built,src/lib/router.ts#RETIRED_MODELS,"Code review and prototype walk-through, Dec 2026",
+TR-GW-011,Not built,,,
+TR-GW-012,Not built,,,
+TR-GW-013,Built,src/lib/art.ts#offline;src/lib/generation.ts#Demo,"Code review and prototype walk-through, Dec 2026",
+TR-GW-014,Untested,src/app/api/generate/route.ts#queue.fal.run,Code review only; not run against the live service,
+TR-GW-015,Not built,,,
+TR-GW-016,Not built,,,
+TR-GW-017,Not built,,,
+TR-GW-018,Not built,,,
+TR-CON-001,Built,src/lib/prompt.ts#compileShotPrompt,"Code review and prototype walk-through, Dec 2026",
+TR-CON-002,Not built,,,
+TR-CON-003,Built,src/lib/plan.ts#export function planGeneration,"Code review and prototype walk-through, Dec 2026",
+TR-CON-004,Not built,,,
+TR-CON-005,Not built,,,
+TR-CON-006,Not built,,,
+TR-CON-007,Partial,src/lib/prompt.ts#kidsSafe,"Code review, Dec 2026",Negatives only; styles are not restricted
+TR-RND-001,Partial,src/components/video/KinoraComposition.tsx#export function KinoraComposition,"Code review, Dec 2026",Preview only; no server render yet
+TR-RND-002,Built,src/components/video/KinoraComposition.tsx#function DraftCard;src/components/video/KinoraComposition.tsx#interpolate,"Code review and prototype walk-through, Dec 2026",
+TR-RND-003,Built,src/components/video/KinoraComposition.tsx#function AiLabel,"Code review and prototype walk-through, Dec 2026",
+TR-RND-004,Simulated,src/lib/generation.ts#exportVideo,Code review; runs against the demo stand-in,
+TR-RND-005,Not built,,,
+TR-RND-006,Not built,,,
+TR-RND-007,Simulated,src/components/studio/ExportView.tsx#Content Credentials,Code review; runs against the demo stand-in,
+TR-RND-008,Partial,src/components/video/KinoraComposition.tsx#function Captions,"Code review, Dec 2026",Burned in only
+TR-RND-009,Not built,,,
+TR-RND-010,Not built,,,
+TR-RND-011,Not built,,,
+TR-RND-012,Simulated,src/lib/generation.ts#exportVideo,Code review; runs against the demo stand-in,
+TR-RND-013,Simulated,src/lib/generation.ts#exportVideo,Code review; runs against the demo stand-in,
+TR-RND-014,Not built,,,
+TR-RND-015,Partial,src/components/video/KinoraComposition.tsx#function Captions,"Code review, Dec 2026",Script timing only
+TR-RND-016,Not built,,,
+TR-RND-017,Built,"src/components/studio/Studio.tsx#setProject(p, { aspect: v })","Code review and prototype walk-through, Dec 2026",
+TR-RND-018,Not built,,,
+TR-RND-019,Not built,,,
+TR-DB-001,Built,"drizzle/0000_init.sql#CREATE TABLE ""credit_ledger"";src/server/db/schema.ts#pgTable","Code review and prototype walk-through, Dec 2026","Auth, workspaces, projects, revisions and ledger tables; others in later milestones"
+TR-DB-002,Not built,,,Queries are scoped by workspace; row-level security still to add
+TR-DB-003,Built,src/server/projects.ts#export async function purgeTrash;src/app/api/cron/maintenance/route.ts#purgeTrash,"Code review and prototype walk-through, Dec 2026",
+TR-DB-004,Partial,src/server/projects.ts#export async function pruneRevisions,"Code review, Dec 2026",90-day retention; the 1-year Pro retention is not yet plan-aware
+TR-DB-005,Not built,,,
+TR-DB-006,Not built,,,
+TR-LED-001,Built,src/server/ledger.ts#quote → human approval (single-use token) → reserve → consume per success → release the rest,"Code review and prototype walk-through, Dec 2026",
+TR-LED-002,Built,src/server/db/schema.ts#credit_ledger_idem_idx,"Code review and prototype walk-through, Dec 2026",
+TR-LED-003,Built,"src/server/ledger.ts#Math.min(i.amount, r.amount - r.consumed)","Code review and prototype walk-through, Dec 2026",
+TR-LED-004,Built,src/server/ledger.ts#nulls last,"Code review and prototype walk-through, Dec 2026",
+TR-LED-005,Built,src/server/ledger.ts#export async function sweepExpiredReservations,"Code review and prototype walk-through, Dec 2026",
+TR-LED-006,Partial,src/server/ledger.ts#export async function reconcile;src/app/api/cron/maintenance/route.ts#LEDGER DRIFT,"Code review, Dec 2026",Run by the maintenance endpoint; hourly scheduling must be configured in hosting
+TR-LED-007,Built,src/server/ledger.ts#insufficient_credits;src/server/ledger.ts#budget_cap,"Code review and prototype walk-through, Dec 2026",
+TR-LED-008,Not built,,,
+TR-LED-009,Partial,src/server/ledger.ts#onConflictDoNothing,"Code review, Dec 2026",Grants are idempotent; Stripe webhooks not built yet
+TR-LED-010,Not built,,,
+TR-LED-011,Built,src/lib/store.ts#hold;src/lib/store.ts#capture;src/lib/store.ts#refund,"Code review and prototype walk-through, Dec 2026",
+TR-API-001,Built,src/server/http.ts#export async function body,"Code review and prototype walk-through, Dec 2026",
+TR-API-002,Not built,,,
+TR-API-003,Partial,src/server/ledger.ts#jobKey,"Code review, Dec 2026",Charges and grants are idempotent; general idempotency keys not yet
+TR-API-004,Built,src/server/errors.ts#export function errorResponse,"Code review and prototype walk-through, Dec 2026",
+TR-API-005,Not built,,,
+TR-API-006,Built,src/app/api/reservations/route.ts#token,"Code review and prototype walk-through, Dec 2026",
+TR-API-007,Not built,,,
+TR-API-008,Not built,,,
+TR-STO-001,Not built,,,
+TR-STO-002,Not built,,,
+TR-STO-003,Not built,,,
+TR-STO-004,Not built,,,
+TR-STO-005,Not built,,,
+TR-STO-006,Not built,,,
+TR-AUTH-001,Partial,src/server/auth.ts#socialProviders,"Code review, Dec 2026",Magic link works; Google and Apple untested without keys
+TR-AUTH-002,Built,src/app/api/me/confirm-age/route.ts#ageConfirmedAt,"Code review and prototype walk-through, Dec 2026",
+TR-AUTH-003,Built,src/server/workspaces.ts#export async function ensurePersonalWorkspace,"Code review and prototype walk-through, Dec 2026",
+TR-AUTH-004,Not built,,,
+TR-AUTH-005,Built,src/server/auth.ts#nextCookies(),"Code review and prototype walk-through, Dec 2026",Better Auth HTTP-only session cookies with origin checks
+TR-AUTH-006,Not built,,,
+TR-SEC-001,Partial,src/app/api/agent/route.ts#process.env.ANTHROPIC_API_KEY,"Code review, Dec 2026",Keys only in server env; no vault
+TR-SEC-002,Not built,,,
+TR-SEC-003,Built,src/server/ledger.ts#TOKEN_TTL_MS = 15 * 60_000,"Code review and prototype walk-through, Dec 2026",
+TR-SEC-004,Not built,,,
+TR-SEC-005,Not built,,,
+TR-SEC-006,Not built,,,
+TR-SEC-007,Not built,,,
+TR-SEC-008,Not built,,,
+TR-SAF-001,Not built,,,
+TR-SAF-002,Not built,,,
+TR-SAF-003,Not built,,,
+TR-SAF-004,Not built,,,
+TR-SAF-005,Not built,,,
+TR-SAF-006,Not built,,,
+TR-SAF-007,Not built,,,
+TR-SAF-008,Not built,,,
+TR-SAF-009,Not built,,,
+TR-SAF-010,Not built,,,
+TR-SAF-011,Not built,,,
+TR-SAF-012,Built,src/lib/prompt.ts#kidsSafe,"Code review and prototype walk-through, Dec 2026",
+TR-PRV-001,Not built,,,
+TR-PRV-002,Not built,,,
+TR-PRV-003,Not built,,,
+TR-PRV-004,Not built,,,
+TR-PRV-005,Not built,,,
+TR-OBS-001,Not built,,,
+TR-OBS-002,Not built,,,
+TR-OBS-003,Not built,,,
+TR-OBS-004,Not built,,,
+TR-OBS-005,Not built,,,
+TR-OBS-006,Not built,,,
+TR-RL-001,Not built,,,
+TR-RL-002,Not built,,,
+TR-RL-003,Not built,,,
+TR-REL-001,Not built,,,
+TR-REL-002,Not built,,,
+TR-REL-003,Not built,,,
+TR-REL-004,Not built,,,
+TR-REL-005,Partial,src/app/api/agent/route.ts#runDemo,"Code review, Dec 2026",Falls back to demo or reports the error
+TR-REL-006,Not built,,,
+TR-REL-007,Built,src/lib/store.ts#persist(,"Code review and prototype walk-through, Dec 2026",
+TR-REPO-001,Partial,src/lib/types.ts#export interface Project,"Code review, Dec 2026",Shared within one app; no packages yet
+TR-REPO-002,Partial,src/lib/art.ts#offline,"Code review, Dec 2026",Demo provider stands in for all providers; no CI
+TR-REPO-003,Not built,,,
+TR-TST-001,Not built,,,
+TR-TST-002,Not built,,,
+TR-TST-003,Partial,tests/integration/ledger.test.ts#does not double-charge a retried job,"Code review, Dec 2026",Idempotency tested; true concurrent load not yet
+TR-TST-004,Not built,,,
+TR-TST-005,Not built,,,
+TR-TST-006,Not built,,,
+TR-TST-007,Not built,,,
+TR-TST-008,Partial,.github/workflows/ci.yml#npm run typecheck,"Code review, Dec 2026",Workflow added; not yet run on GitHub
+TR-RTM-001,Built,scripts/check-requirements.mjs#has no row in,"Code review and prototype walk-through, Dec 2026",
+TR-RTM-002,Built,scripts/check-requirements.mjs#not found in,"Code review and prototype walk-through, Dec 2026",
+TR-RTM-003,Built,scripts/check-requirements.mjs#CHECK_ONLY,"Code review and prototype walk-through, Dec 2026",
+TR-RTM-004,Built,scripts/check-requirements.mjs#references unknown ID,"Code review and prototype walk-through, Dec 2026",
+TR-RTM-005,Built,scripts/check-requirements.mjs#Mandatory Phase-1 requirements not yet Built,"Code review and prototype walk-through, Dec 2026",
+DL-001,Partial,docs/TECHNICAL_DESIGN.md#Technical decisions,"Code review, Dec 2026",Decision tables exist; no docs/adr files
+DL-002,Not built,,,
+DL-003,Not built,,,
+DL-004,Not built,,,
+DL-005,Not built,,,
+DL-006,Not built,,,
+DL-007,Not built,,,
+DL-008,Not built,,,
+DL-009,Not built,,,
+DL-010,Not built,,,
+DL-011,Not built,,,
+DL-012,Built,scripts/check-requirements.mjs#RTM.md,"Code review and prototype walk-through, Dec 2026",
+DL-013,Partial,docs/TECHNICAL_DESIGN.md#Licence audit,"Code review, Dec 2026",Main libraries only
+DL-014,Not built,,,

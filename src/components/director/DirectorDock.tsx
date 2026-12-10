@@ -230,8 +230,8 @@ function Item({ item, threadKey: key }: { item: ChatItem; threadKey: string }) {
         {item.ok ? <Check className="h-3.5 w-3.5 shrink-0 text-mint" /> : <AlertCircle className="h-3.5 w-3.5 shrink-0" />}
         <span className="truncate">{item.label}</span>
         {item.undo && !item.undone && (
-          <button onClick={() => undoAction(key, item.id)} className="ml-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-fog-400 hover:bg-white/[0.06] hover:text-fog-50" title="Undo this change">
-            <Undo2 className="h-3 w-3" /> Undo
+          <button onClick={() => undoAction(key, item.id)} className="ml-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-fog-400 hover:bg-white/[0.06] hover:text-fog-50" title={(item.undo.changes ?? 1) > 1 ? `Undo all ${item.undo.changes} changes from this step` : "Undo this change"}>
+            <Undo2 className="h-3 w-3" /> {(item.undo.changes ?? 1) > 1 ? `Undo ${item.undo.changes}` : "Undo"}
           </button>
         )}
         {!item.undo && item.ok && <ChevronRight className="h-3 w-3 text-fog-600" />}

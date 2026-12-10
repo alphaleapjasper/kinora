@@ -17,6 +17,15 @@ export interface ExecResult {
   undoable?: boolean;
 }
 
+export const KIDS_SAFE_REFUSAL =
+  "Refused: only the user can turn kids-safe mode off. Tell them it is in the Story Bible under Safety & spending.";
+
+function declineLabel(summary: string, fallback: string) {
+  if (summary.startsWith("Over this project's budget cap")) return "Blocked by the budget cap · 0 credits";
+  if (summary.startsWith("Not enough credits")) return "Not enough credits · 0 credits";
+  return fallback;
+}
+
 const getProject = (id: string | null): Project | null => (id ? useProjects.getState().projects[id] ?? null : null);
 
 function openStudio(projectId: string, tab?: "story" | "canvas" | "edit" | "export") {
@@ -92,8 +101,16 @@ export async function executeTool(name: ToolName, data: unknown, projectId: stri
       }
       case "set_project": {
         const i = data as ToolInput<"set_project">;
-        mutate(projectId, (p) => cmd.setProject(p, i));
-        const parts = Object.entries(i).map(([k, v]) => `${k}: ${String(v)}`);
+        // Forbidden class (PRD §10): only a person can turn kids-safe mode off.
+        const { kidsSafe, ...rest } = i;
+        const refused = kidsSafe === false && Boolean(getProject(projectId)?.settings.kidsSafe);
+        const apply = refused ? rest : i;
+        const parts = Object.entries(apply).map(([k, v]) => `${k}: ${String(v)}`);
+        if (parts.length) mutate(projectId, (p) => cmd.setProject(p, apply));
+        if (refused) {
+          const why = `${KIDS_SAFE_REFUSAL}${parts.length ? ` Other changes applied: ${parts.join(", ")}.` : ""}`;
+          return { ok: false, content: why, label: "Kids-safe mode stays on", projectId, undoable: parts.length > 0 };
+        }
         return { ok: true, content: `OK. Updated ${parts.join(", ")}.`, label: parts.join(" · "), projectId, undoable: true };
       }
       case "add_text_overlay": {
@@ -164,22 +181,25 @@ export async function executeTool(name: ToolName, data: unknown, projectId: stri
         const i = data as ToolInput<"generate_assets">;
         if (!projectId) throw new Error("No project open.");
         const r = await generate(projectId, i.kinds, { sceneIds: i.sceneIds, tier: i.tier, source: "director" });
-        return { ok: r.ok || Boolean(r.declined), content: r.declined ? `User declined. ${r.summary}` : r.summary, label: r.declined ? "Generation declined · 0 credits" : `Generated ${i.kinds.join(" + ")} · ${r.spent} cr`, projectId };
+        return { ok: r.ok || Boolean(r.declined), content: r.summary, label: r.declined ? declineLabel(r.summary, "Generation declined · 0 credits") : `Generated ${i.kinds.join(" + ")} · ${r.spent} cr`, projectId };
       }
       case "run_workflow": {
         const i = data as ToolInput<"run_workflow">;
         if (!projectId) throw new Error("No project open.");
         openStudio(projectId, "canvas");
         const r = await runWorkflow(projectId, { fromNodeId: i.fromNodeId, source: "director" });
-        return { ok: r.ok || Boolean(r.declined), content: r.summary, label: r.declined ? "Workflow run declined" : `Ran workflow · ${r.spent} cr`, projectId };
+        return { ok: r.ok || Boolean(r.declined), content: r.summary, label: r.declined ? declineLabel(r.summary, "Workflow run declined") : `Ran workflow · ${r.spent} cr`, projectId };
       }
+      case "undo_last":
+        // Handled by the agent loop, which knows this conversation's steps.
+        return { ok: false, content: "Nothing to undo.", label: "Nothing to undo", projectId };
       case "export_video": {
         const i = data as ToolInput<"export_video">;
         if (!projectId) throw new Error("No project open.");
         openStudio(projectId, "export");
         if (i.captions !== undefined) mutate(projectId, (p) => cmd.setCaptions(p, { style: i.captions ? p.audio.captions ?? "bold-pop" : "off" }));
         const r = await exportVideo(projectId, { preset: i.preset, resolution: i.resolution ?? "1080p", source: "director" });
-        return { ok: r.ok || Boolean(r.declined), content: r.summary, label: r.declined ? "Export cancelled" : `Exported ${i.preset} · ${r.spent} cr`, projectId };
+        return { ok: r.ok || Boolean(r.declined), content: r.summary, label: r.declined ? declineLabel(r.summary, "Export cancelled") : `Exported ${i.preset} · ${r.spent} cr`, projectId };
       }
     }
   } catch (err) {

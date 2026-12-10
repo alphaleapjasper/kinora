@@ -3,7 +3,7 @@ import { getStyle } from "./styles";
 
 /**
  * Model registry + router. In production this registry lives in Postgres and is
- * refreshed from live health data (see TECHNICAL_DESIGN.md §7). Strengths and
+ * refreshed from live health data (see TECHNICAL_DESIGN.md §8). Strengths and
  * prices are illustrative and must be re-benchmarked; leaderboards move monthly.
  */
 export interface ModelEntry {
@@ -31,11 +31,20 @@ export const MODEL_REGISTRY: ModelEntry[] = [
   { id: "kling-3", name: "Kling 3.0", vendor: "Kuaishou", kind: "video", tiers: ["balanced", "cinematic"], strengths: { realism: 0.85, motion: 0.92, dialogue: 0.7, stylized: 0.8, consistency: 0.85 }, price: 10, latencySec: 60, failureRate: 0.03 },
   { id: "seedance-2", name: "Seedance 2.0", vendor: "ByteDance", kind: "video", tiers: ["balanced", "cinematic"], strengths: { realism: 0.88, motion: 0.85, dialogue: 0.92, stylized: 0.82, consistency: 0.84 }, nativeAudio: true, price: 12, latencySec: 55, failureRate: 0.03 },
   { id: "veo-3.1", name: "Veo 3.1", vendor: "Google", kind: "video", tiers: ["cinematic"], strengths: { realism: 0.93, motion: 0.86, dialogue: 0.9, stylized: 0.74, consistency: 0.82 }, nativeAudio: true, price: 25, latencySec: 75, failureRate: 0.02 },
-  { id: "sora-2", name: "Sora 2", vendor: "OpenAI", kind: "video", tiers: ["cinematic"], strengths: { realism: 0.95, motion: 0.9, dialogue: 0.85, stylized: 0.7, consistency: 0.6 }, nativeAudio: true, price: 25, latencySec: 90, failureRate: 0.04 },
   // Audio
   { id: "gemini-flash-tts", name: "Gemini 3.1 Flash TTS", vendor: "Google", kind: "voice", tiers: ["draft", "balanced"], strengths: { realism: 0.85, motion: 0, dialogue: 0.85, stylized: 0, consistency: 0.9 }, price: 1, latencySec: 3, failureRate: 0.005 },
   { id: "eleven-v3", name: "Eleven v3", vendor: "ElevenLabs", kind: "voice", tiers: ["balanced", "cinematic"], strengths: { realism: 0.95, motion: 0, dialogue: 0.95, stylized: 0, consistency: 0.92 }, price: 2, latencySec: 4, failureRate: 0.005 },
   { id: "eleven-music-v2", name: "Eleven Music v2", vendor: "ElevenLabs", kind: "music", tiers: ["draft", "balanced", "cinematic"], strengths: { realism: 0.9, motion: 0, dialogue: 0, stylized: 0.9, consistency: 0.9 }, price: 10, latencySec: 20, failureRate: 0.01 },
+  // Second music route so music survives one provider failing (FR-GEN-004).
+  { id: "lyria-2", name: "Lyria 2", vendor: "Google", kind: "music", tiers: ["draft", "balanced", "cinematic"], strengths: { realism: 0.85, motion: 0, dialogue: 0, stylized: 0.85, consistency: 0.85 }, price: 6, latencySec: 30, failureRate: 0.02 },
+];
+
+/**
+ * Retired models are removed from routing (FR-GEN-028, TR-GW-010). Projects that
+ * used them keep their outputs: assets store the model name, not a live route.
+ */
+export const RETIRED_MODELS: { id: string; name: string; vendor: string; retiredOn: string; reason: string }[] = [
+  { id: "sora-2", name: "Sora 2", vendor: "OpenAI", retiredOn: "2026-09-24", reason: "OpenAI discontinued the Sora API" },
 ];
 
 const TIER_WEIGHTS: Record<Tier, { price: number; latency: number }> = {

@@ -230,6 +230,7 @@ export function demoTurn(messages: Msg[]): DemoTurn {
     const failed = results.filter((r) => r.is_error);
     const declined = results.some((r) => typeof r.content === "string" && /declined|cancel/i.test(r.content));
     if (declined) return { text: "No problem, nothing was charged. When you're ready, just say the word, or tweak the storyboard first.", tools: [] };
+    if (names.includes("undo_last")) return { text: failed.length ? "There was nothing of mine to undo." : "Done, that change is reverted. Anything you generated is still in the project.", tools: [] };
     if (failed.length) return { text: `That didn't go through: ${String(failed[0].content).slice(0, 160)}. Want me to try a different way?`, tools: [] };
     if (names.includes("create_storyboard")) return { text: "Your storyboard is ready. Read through the scenes, and tell me anything to change, like \"make the hook funnier\" or \"switch to anime\". When it feels right, I can preview keyframes cheaply before we make video.", tools: [] };
     if (names.includes("remix_project")) return { text: "Remix created as a new project with the parts you kept. I rewrote every scene for the new idea, so make it personal: add your own line or voice.", tools: [] };
@@ -247,6 +248,19 @@ export function demoTurn(messages: Msg[]): DemoTurn {
   const said: string[] = [];
   const p = ctx.project;
   const hasScenes = (p?.scenes.length ?? 0) > 0;
+
+  // Undo ("undo that", "go back", "revert")
+  if (/\b(undo|revert|go back|take (that|it) back)\b/.test(t) && !/\bredo\b/.test(t)) {
+    return { text: "Undoing my last change.", tools: [{ name: "undo_last", input: {} }] };
+  }
+
+  // Forbidden class (PRD §10): explain instead of acting.
+  if (/\bkids?[- ]?safe\b/.test(t) && /\b(off|disable|turn off|remove|without|stop)\b/.test(t)) {
+    return { text: "I can't turn kids-safe mode off; only you can. It's in the Story Bible under Safety & spending.", tools: [] };
+  }
+  if (/\b(buy|purchase|top[- ]?up|add)\b.*\bcredits?\b|\b(upgrade|change)\b.*\bplan\b|\b(raise|increase)\b.*\b(cap|budget|limit)\b/.test(t)) {
+    return { text: "I can't buy credits, change your plan or raise spending limits for you. Use the credits menu at the top for top-ups, and the Story Bible (Safety & spending) for this project's budget cap.", tools: [] };
+  }
 
   // Navigation / explore
   if (/\b(explore|browse|gallery|templates?|inspiration|show me|find me)\b/.test(t) && !/\b(generate|render|export)\b/.test(t)) {

@@ -218,13 +218,13 @@ function Timeline({ project, pxPerSec, duration, seek }: { project: Project; pxP
   const width = Math.max(duration, 10) * pxPerSec + 240;
 
   const durOf = (s: Scene) => (trim?.id === s.id ? trim.dur : s.durationSec);
-  let cursor = 0;
-  const clips = project.scenes.map((s) => {
-    const start = cursor;
-    cursor += durOf(s);
-    return { s, start, dur: durOf(s) };
-  });
-  const total = cursor;
+  const clips = project.scenes.reduce<{ s: Scene; start: number; dur: number }[]>((acc, s) => {
+    const prev = acc[acc.length - 1];
+    acc.push({ s, start: prev ? prev.start + prev.dur : 0, dur: durOf(s) });
+    return acc;
+  }, []);
+  const lastClip = clips[clips.length - 1];
+  const total = lastClip ? lastClip.start + lastClip.dur : 0;
 
   const xToSec = (clientX: number) => {
     const r = scrollRef.current!.getBoundingClientRect();
@@ -445,10 +445,12 @@ function Waveform({ seed, on }: { seed: string; on: boolean }) {
   const bars = useMemo(() => {
     let h = 0;
     for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    return Array.from({ length: 80 }, (_, i) => {
+    const out: number[] = [];
+    for (let i = 0; i < 80; i++) {
       h = (h * 1103515245 + 12345) >>> 0;
-      return 0.25 + ((h % 1000) / 1000) * 0.75 * (0.6 + 0.4 * Math.sin(i / 3));
-    });
+      out.push(0.25 + ((h % 1000) / 1000) * 0.75 * (0.6 + 0.4 * Math.sin(i / 3)));
+    }
+    return out;
   }, [seed]);
   if (!on) return null;
   return (

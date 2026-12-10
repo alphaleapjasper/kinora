@@ -24,14 +24,16 @@ export type CompositionProps = { project: Project };
 
 export function KinoraComposition({ project }: CompositionProps) {
   const { fps } = useVideoConfig();
-  let cursor = 0;
+  const starts = project.scenes.reduce<number[]>((acc, s, i) => {
+    acc.push(i === 0 ? 0 : acc[i - 1] + project.scenes[i - 1].durationSec);
+    return acc;
+  }, []);
   const music = project.audio.music;
   return (
     <AbsoluteFill style={{ background: "#050507", fontFamily: "var(--font-geist-sans), system-ui, sans-serif" }}>
       {project.scenes.map((s, i) => {
-        const from = Math.round(cursor * fps);
+        const from = Math.round(starts[i] * fps);
         const len = Math.max(1, Math.round(s.durationSec * fps));
-        cursor += s.durationSec;
         const isLast = i === project.scenes.length - 1;
         return (
           <Sequence key={s.id} from={from} durationInFrames={len + (isLast ? 0 : OVERLAP_FRAMES)} name={`${i + 1}. ${s.title}`}>

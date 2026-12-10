@@ -6,6 +6,7 @@ import { projectFromTemplate, type Template } from "./templates";
 import { useProjects, useUI } from "./store";
 import { go } from "./nav";
 import { sendToDirector } from "./agent/client";
+import { trashOnServer } from "./account";
 
 /** Shared UI actions used by Home, Explore and the studio. */
 
@@ -64,8 +65,15 @@ export function duplicateProject(id: string): string | null {
   return copy.id;
 }
 
-export function deleteProject(id: string) {
+export async function deleteProject(id: string) {
   const p = useProjects.getState().projects[id];
+  let trashed = false;
+  try {
+    trashed = await trashOnServer(id);
+  } catch {
+    useUI.getState().toast({ tone: "error", title: "Couldn't delete", body: "The server didn't respond. Try again." });
+    return;
+  }
   useProjects.getState().remove(id);
-  if (p) useUI.getState().toast({ tone: "info", title: `Deleted “${p.title}”` });
+  if (p) useUI.getState().toast({ tone: "info", title: `Deleted “${p.title}”`, body: trashed ? "It's in the Trash for 30 days." : undefined });
 }

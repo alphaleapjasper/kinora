@@ -5,8 +5,21 @@ Kinora turns one sentence into a finished short, reel, drama episode, kids' less
 | Doc | What's in it |
 |---|---|
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Market, competitors, models, user pain points, regulation, technology choices, sources |
-| [docs/PRD.md](docs/PRD.md) | Vision, personas, principles, features F1–F14 with acceptance criteria, flows, pricing, metrics, roadmap |
-| [docs/TECHNICAL_DESIGN.md](docs/TECHNICAL_DESIGN.md) | Architecture, domain model, command bus, Director agent design, model router, jobs, rendering, safety, cost model, and what this prototype implements (§14) |
+| [docs/PRD.md](docs/PRD.md) | Vision, personas, wedge, flows, and 518 numbered requirements: functional (FR), quality targets (NFR), acceptance scenarios (AC), Director tests (AT) and Phase 0 validation (VAL); pricing, metrics, risks, decisions |
+| [docs/TECHNICAL_DESIGN.md](docs/TECHNICAL_DESIGN.md) | Prototype and production architecture, document schema, command bus, Director, workflow engine, model gateway, rendering, schema and ledger, APIs, security, safety, testing, milestones; 226 numbered technical requirements (TR) and deliverables (DL) |
+| [docs/requirements/RTM.md](docs/requirements/RTM.md) | Build status of every requirement, generated from [status.csv](docs/requirements/status.csv) |
+| [docs/SOURCE_REVIEW.md](docs/SOURCE_REVIEW.md) | What v2 of the docs took from outside research, what it rejected, and the corrections made |
+
+## Check what is built
+
+Every requirement in the PRD and TD has a stable ID and a row in `docs/requirements/status.csv` with its status (Built, Partial, Simulated, Untested, Not built, Doc) and code evidence (`path#text`).
+
+```bash
+npm run req:check              # validate IDs, traces and evidence; regenerate the RTM
+npm run req:check -- --check   # CI mode: validate only, fail if the RTM is stale
+```
+
+The check fails on broken data (duplicate or unknown IDs, missing rows, evidence that is not in the code), not on unbuilt features. When you build or change a feature, update its row in `status.csv` in the same change.
 
 ## Run it
 
@@ -16,6 +29,26 @@ npm run dev          # http://localhost:3000
 ```
 
 It works offline with no keys. The **demo Director** is rule-based and the **demo provider** draws procedural keyframes. Both are labelled "Demo" in the UI.
+
+### Turn on accounts (optional)
+
+With a Postgres database, Kinora adds accounts (email magic link), server storage with version history and a 30-day Trash, and a server-side credit ledger. Without one it stays in guest mode.
+
+```bash
+cp .env.example .env.local     # set DATABASE_URL and BETTER_AUTH_SECRET
+npm run db:migrate             # create the tables
+npm run dev
+```
+
+In development without `RESEND_API_KEY`, the sign-in page shows the magic link directly ("dev inbox").
+
+### Check your work
+
+```bash
+npm run typecheck && npm run lint && npm test && npm run req:check
+```
+
+`npm test` runs unit tests and database integration tests on an in-process Postgres (PGlite), so it needs no database server.
 
 ### Use the real Director (Claude)
 
@@ -61,4 +94,10 @@ Shortcuts: <kbd>⌘K</kbd> or <kbd>/</kbd> focuses the Director, <kbd>⌘Z</kbd>
   - The model registry and router pick a model per shot.
   - The plan, approval, hold, execute, fallback and refund/capture steps mirror the production job lifecycle.
 
-Projects are stored in your browser's localStorage. Production storage, auth, the durable job queue, real rendering and C2PA signing are specified in the technical design (§7–§13) but not built here.
+Projects are stored in your browser's localStorage. Production storage, auth, the durable job queue, real rendering and C2PA signing are specified in the technical design but not built here. See [RTM.md](docs/requirements/RTM.md) for exactly what is built.
+
+## License
+
+Kinora is open source under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). If you run a modified version as a network service, you must make your changes available to its users under the same license.
+
+**Third-party note:** the video preview uses [Remotion](https://www.remotion.dev/), which has its own license. It is free for individuals and companies of up to 3 people; larger companies need a [Remotion company license](https://www.remotion.dev/license). An Apache-2.0 alternative (HyperFrames) is being evaluated (see decision D-14 in the [PRD](docs/PRD.md)).

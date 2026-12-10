@@ -9,6 +9,7 @@ import { addCharacter, removeCharacter, setCaptions, setMusic, setProject, updat
 import { getTemplate } from "@/lib/templates";
 import { startFromTemplate } from "@/lib/actions";
 import { sendToDirector } from "@/lib/agent/client";
+import { usageFrom, useWallet } from "@/lib/store";
 import { CAPTION_STYLES, type CaptionStyle, type Character, type Project } from "@/lib/types";
 
 export function BiblePanel({ project }: { project: Project }) {
@@ -101,10 +102,36 @@ export function BiblePanel({ project }: { project: Project }) {
             className="w-[100px]"
           />
         </Row>
+        <BudgetRow project={project} />
       </Section>
 
       <RecipeSection project={project} templateTitle={template?.title} />
     </aside>
+  );
+}
+
+const BUDGET_STEPS = [500, 1000, 2000, 5000, 10000, 25000];
+
+function BudgetRow({ project }: { project: Project }) {
+  const used = useWallet((w) => usageFrom(w, project.id));
+  const cap = project.settings.budgetCredits;
+  const steps = BUDGET_STEPS.includes(cap) ? BUDGET_STEPS : [...BUDGET_STEPS, cap].sort((a, b) => a - b);
+  const pct = cap > 0 ? Math.min(1, used / cap) : 0;
+  return (
+    <div>
+      <Row label="Budget cap" hint={`${used.toLocaleString()} of ${cap.toLocaleString()} credits used on this project`}>
+        <Select
+          value={String(cap)}
+          options={steps.map((n) => ({ value: String(n), label: n.toLocaleString() }))}
+          onChange={(v) => mutate(project.id, (p) => ({ ...p, settings: { ...p.settings, budgetCredits: Number(v) } }))}
+          className="w-[100px]"
+          aria-label="Budget cap"
+        />
+      </Row>
+      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/[0.06]" role="meter" aria-label="Budget used" aria-valuemin={0} aria-valuemax={cap} aria-valuenow={used}>
+        <div className={cn("h-full rounded-full", pct > 0.9 ? "bg-danger" : pct > 0.75 ? "bg-ember" : "bg-mint")} style={{ width: `${pct * 100}%` }} />
+      </div>
+    </div>
   );
 }
 

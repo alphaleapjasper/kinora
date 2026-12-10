@@ -1,5 +1,6 @@
 "use client";
 
+import { HistoryButton } from "../account/AccountUI";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useStore } from "zustand";
@@ -112,6 +113,7 @@ function TopBar({ project }: { project: Project }) {
       </nav>
 
       <div className="flex flex-1 items-center justify-end gap-1.5">
+        <HistoryButton projectId={project.id} />
         <SetupMenu project={project} fullTotal={full.total} fullLines={full.lines} />
         <IconButton label="Undo (⌘Z)" onClick={() => undo()} disabled={!canUndo}>
           <Undo2 className="h-4 w-4" />

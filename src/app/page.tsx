@@ -8,7 +8,8 @@ import { TemplatePoster, projectCover } from "@/components/Poster";
 import { FORMAT_META } from "@/lib/project";
 import { TEMPLATES, templateDuration } from "@/lib/templates";
 import { FORMATS, type Format } from "@/lib/types";
-import { useProjects } from "@/lib/store";
+import { useAccount, useProjects } from "@/lib/store";
+import { TrashSection } from "@/components/account/AccountUI";
 import { deleteProject, duplicateProject, openProject, startFromIdea } from "@/lib/actions";
 
 const EXAMPLES = [
@@ -26,6 +27,7 @@ export default function HomePage() {
   const [exampleIdx, setExampleIdx] = useState(0);
   const ref = useRef<HTMLTextAreaElement>(null);
   const projects = useProjects((s) => s.projects);
+  const signedIn = useAccount((s) => s.status === "signed-in");
   const recent = useMemo(() => Object.values(projects).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 8), [projects]);
   const featured = TEMPLATES.filter((t) => t.featured).slice(0, 8);
 
@@ -135,7 +137,7 @@ export default function HomePage() {
                     </button>
                     <button
                       onClick={() => {
-                        if (confirm(`Delete “${p.title}”? This can't be undone.`)) deleteProject(p.id);
+                        if (confirm(signedIn ? `Move “${p.title}” to the Trash? You can restore it for 30 days.` : `Delete “${p.title}”? Guest projects can't be recovered.`)) void deleteProject(p.id);
                       }}
                       className="grid h-7 w-7 place-items-center rounded-lg bg-black/60 text-fog-200 backdrop-blur hover:text-danger"
                       title="Delete"
@@ -149,6 +151,8 @@ export default function HomePage() {
             </div>
           </section>
         )}
+
+        <TrashSection />
 
         {/* Featured workflows */}
         <section className="mt-20">

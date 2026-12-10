@@ -101,6 +101,7 @@ export const TOOL_SCHEMAS = {
     resolution: z.enum(["720p", "1080p", "4k"]).optional(),
     captions: z.boolean().optional(),
   }),
+  undo_last: z.object({}),
 } as const;
 
 export type ToolName = keyof typeof TOOL_SCHEMAS;
@@ -129,9 +130,40 @@ export const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
     "Generate keyframes, video shots, voice or music. SPENDS CREDITS: the user sees an approval card with the exact cost and must approve. Call only when the user asks to generate, render or preview, or agrees to your proposal. Prefer image keyframes before video.",
   run_workflow: "Run the workflow canvas (or downstream of one node). SPENDS CREDITS; requires user approval.",
   export_video: "Render and export the final video with Content Credentials. SPENDS CREDITS (render); requires user approval.",
+  undo_last: "Undo your own most recent step (all changes you made in it). Use when the user says 'undo that', 'go back' or 'revert'. Free. Generated media is kept.",
 };
 
-export const SPENDING_TOOLS: ToolName[] = ["generate_assets", "run_workflow", "export_video"];
+/**
+ * Action classes from PRD §10. "spend" tools always pass through an approval card
+ * (unless under the project's auto-approve threshold). There are deliberately no
+ * tools for the forbidden class: buying credits, changing plans, raising caps,
+ * deleting projects, publishing publicly or turning safety settings off.
+ */
+export type ToolClass = "read" | "edit" | "spend";
+export const TOOL_CLASS: Record<ToolName, ToolClass> = {
+  create_storyboard: "edit",
+  update_scene: "edit",
+  add_scene: "edit",
+  delete_scene: "edit",
+  reorder_scenes: "edit",
+  add_character: "edit",
+  update_style: "edit",
+  set_project: "edit",
+  add_text_overlay: "edit",
+  set_music: "edit",
+  set_captions: "edit",
+  add_workflow_node: "edit",
+  connect_workflow_nodes: "edit",
+  navigate: "read",
+  remix_project: "edit",
+  estimate_cost: "read",
+  generate_assets: "spend",
+  run_workflow: "spend",
+  export_video: "spend",
+  undo_last: "edit",
+};
+
+export const SPENDING_TOOLS: ToolName[] = (Object.keys(TOOL_CLASS) as ToolName[]).filter((n) => TOOL_CLASS[n] === "spend");
 
 export function toolDefinitions() {
   return (Object.keys(TOOL_SCHEMAS) as ToolName[]).map((name) => {

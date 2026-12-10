@@ -11,7 +11,9 @@ import { ApprovalModal } from "./Approval";
 import { DirectorDock } from "../director/DirectorDock";
 import { registerNavigator } from "@/lib/nav";
 import { seedIfEmpty } from "@/lib/seed";
-import { redo, undo, useProjects, useUI, useWallet } from "@/lib/store";
+import { redo, undo, useAccount, useProjects, useUI, useWallet } from "@/lib/store";
+import { startAccount } from "@/lib/account";
+import { AccountButton, AgeGate } from "../account/AccountUI";
 
 function isTyping(e: KeyboardEvent) {
   const t = e.target as HTMLElement | null;
@@ -25,7 +27,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => registerNavigator((p) => router.push(p)), [router]);
   useEffect(() => {
-    if (hydrated) seedIfEmpty();
+    if (hydrated) {
+      seedIfEmpty();
+      void startAccount();
+    }
   }, [hydrated]);
   useEffect(() => {
     if (!pathname.startsWith("/studio/")) useUI.getState().set({ currentProjectId: null, selection: {} });
@@ -58,6 +63,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {hydrated && <DirectorDock />}
       <Toasts />
       <ApprovalModal />
+      {hydrated && <AgeGate />}
     </div>
   );
 }
@@ -76,8 +82,9 @@ function Sidebar({ hydrated }: { hydrated: boolean }) {
   const pathname = usePathname();
   const order = useProjects((s) => s.order);
   const dockOpen = useUI((s) => s.dockOpen);
-  const balance = useWallet((s) => s.balance);
-  const held = useWallet((s) => s.held);
+  const walletAvailable = useWallet((s) => s.balance - s.held);
+  const serverAvailable = useAccount((s) => (s.status === "signed-in" ? s.credits.available : null));
+  const creditsShown = serverAvailable ?? walletAvailable;
   const [walletOpen, setWalletOpen] = useState(false);
   const lastProject = hydrated ? order[0] : undefined;
 
@@ -112,6 +119,7 @@ function Sidebar({ hydrated }: { hydrated: boolean }) {
         </span>
       </div>
       <div className="mt-auto flex flex-col items-center gap-2">
+        {hydrated && <AccountButton />}
         <button
           onClick={() => useUI.getState().set({ dockOpen: !dockOpen })}
           className={cn("flex w-14 flex-col items-center gap-1 rounded-xl py-2 text-[10.5px] font-medium transition-colors", dockOpen ? "text-fog-50" : "text-fog-500 hover:text-fog-200")}
@@ -123,7 +131,7 @@ function Sidebar({ hydrated }: { hydrated: boolean }) {
         <div className="relative">
           <button onClick={() => setWalletOpen((v) => !v)} className="flex w-14 flex-col items-center gap-1 rounded-xl py-2 text-[10.5px] text-fog-300 hover:bg-white/[0.04]" aria-label="Credits">
             <Coins className="h-[18px] w-[18px] text-amber" strokeWidth={1.8} />
-            {hydrated ? <Credits value={balance - held} className="text-[10.5px]" /> : "…"}
+            {hydrated ? <Credits value={creditsShown} className="text-[10.5px]" /> : "…"}
           </button>
           {walletOpen && hydrated && <WalletPopover onClose={() => setWalletOpen(false)} />}
         </div>
@@ -133,6 +141,45 @@ function Sidebar({ hydrated }: { hydrated: boolean }) {
 }
 
 function WalletPopover({ onClose }: { onClose: () => void }) {
+  const signedIn = useAccount((s) => s.status === "signed-in");
+  return signedIn ? <ServerWalletPopover onClose={onClose} /> : <LocalWalletPopover onClose={onClose} />;
+}
+
+const LEDGER_LABEL: Record<string, string> = { grant: "Credits added", purchase: "Top-up", reserve: "On hold", consume: "Used", release: "Returned", refund: "Refund", expire: "Expired", adjust: "Adjustment" };
+
+function ServerWalletPopover({ onClose }: { onClose: () => void }) {
+  const credits = useAccount((s) => s.credits);
+  const ledger = useAccount((s) => s.ledger);
+  useEffect(() => {
+    void import("@/lib/account").then((m) => m.refreshCredits());
+  }, []);
+  return (
+    <>
+      <div className="fixed inset-0 z-40" onClick={onClose} />
+      <div className="animate-rise absolute bottom-0 left-16 z-50 w-80 rounded-2xl border border-white/[0.08] bg-ink-800 p-4 shadow-2xl shadow-black/60">
+        <div className="text-[11px] font-medium uppercase tracking-wider text-fog-500">Account credits</div>
+        <div className="mt-1 flex items-baseline gap-2">
+          <span className="font-display text-4xl">{credits.available.toLocaleString()}</span>
+          <span className="text-xs text-fog-500">available{credits.reserved ? ` · ${credits.reserved} on hold` : ""}</span>
+        </div>
+        <p className="mt-2 text-xs leading-relaxed text-fog-400">You only pay for successful generations, never more than the price you approved. Top-ups arrive with billing.</p>
+        <div className="mt-3 max-h-56 space-y-1 overflow-y-auto scroll-thin">
+          {ledger.filter((e) => e.kind !== "reserve" && e.kind !== "release").slice(0, 30).map((e) => (
+            <div key={e.id} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs hover:bg-white/[0.03]">
+              <span className="min-w-0 truncate text-fog-300">{e.label ?? LEDGER_LABEL[e.kind] ?? e.kind}</span>
+              <span className="flex shrink-0 items-center gap-2">
+                <span className="text-fog-600">{timeAgo(new Date(e.createdAt).getTime())}</span>
+                <span className={cn("w-12 text-right font-mono tabular-nums", e.amount > 0 ? "text-mint" : "text-fog-100")}>{e.amount > 0 ? `+${e.amount}` : e.amount}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function LocalWalletPopover({ onClose }: { onClose: () => void }) {
   const { balance, held, ledger } = useWallet();
   return (
     <>

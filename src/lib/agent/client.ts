@@ -16,7 +16,7 @@ type ToolResult = Anthropic.Beta.Messages.BetaToolResultBlockParam;
 export type ChatItem =
   | { id: string; kind: "user"; text: string }
   | { id: string; kind: "assistant"; text: string; streaming?: boolean }
-  | { id: string; kind: "action"; label: string; ok: boolean; detail?: string; undo?: { depthAfter: number; steps: number }; undone?: boolean }
+  | { id: string; kind: "action"; label: string; ok: boolean; detail?: string; stepId?: string; undo?: { depthAfter: number; steps: number; changes: number }; undone?: boolean }
   | { id: string; kind: "working"; label: string }
   | { id: string; kind: "notice"; text: string; tone: "info" | "error" };
 
@@ -187,6 +187,11 @@ export async function sendToDirector(text: string, opts: { screen: string; proje
       if (!uses.length) break;
 
       const results: ToolResult[] = [];
+      // One Director step = all tool calls in this assistant turn. They undo together (FR-AGT-014).
+      const stepId = uid("step");
+      const stepDepthStart = historyDepth();
+      let stepUndoable = true;
+      let stepChanges = 0;
       for (const use of uses) {
         toolCalls++;
         if (toolCalls > MAX_TOOL_CALLS) {
@@ -198,19 +203,36 @@ export async function sendToDirector(text: string, opts: { screen: string; proje
           results.push({ type: "tool_result", tool_use_id: use.id, is_error: true, content: JSON.stringify({ INVALID_INPUT: v.error }) });
           continue;
         }
+        if (v.name === "undo_last") {
+          const r = undoLastStep(key);
+          results.push({ type: "tool_result", tool_use_id: use.id, content: r.content, ...(r.ok ? {} : { is_error: true }) });
+          set((t) => ({ ...t, items: [...t.items.filter((i) => i.kind !== "working"), { id: uid("it"), kind: "action", label: r.label, ok: r.ok }] }));
+          stepUndoable = false;
+          continue;
+        }
         set((t) => ({ ...t, items: [...t.items, { id: uid("it"), kind: "working", label: TOOL_WORKING_LABEL[use.name] ?? "Working…" }] }));
         const depthBefore = historyDepth();
         const r = await executeTool(v.name, v.data, projectId);
         const depthAfter = historyDepth();
+        if (depthAfter > depthBefore) {
+          stepChanges++;
+          if (!r.undoable) stepUndoable = false;
+        }
         if (r.projectId !== projectId) projectId = r.projectId;
         results.push({ type: "tool_result", tool_use_id: use.id, content: r.content, ...(r.ok ? {} : { is_error: true }) });
         set((t) => ({
           ...t,
-          items: [
-            ...t.items.filter((i) => i.kind !== "working"),
-            { id: uid("it"), kind: "action", label: r.label, ok: r.ok, detail: r.ok ? undefined : r.content, undo: r.undoable && depthAfter > depthBefore ? { depthAfter, steps: depthAfter - depthBefore } : undefined },
-          ],
+          items: [...t.items.filter((i) => i.kind !== "working"), { id: uid("it"), kind: "action", label: r.label, ok: r.ok, detail: r.ok ? undefined : r.content, stepId }],
         }));
+      }
+      // Offer one undo for the whole step, on its last action chip.
+      const stepDepthEnd = historyDepth();
+      if (stepUndoable && stepDepthEnd > stepDepthStart) {
+        const undoInfo = { depthAfter: stepDepthEnd, steps: stepDepthEnd - stepDepthStart, changes: stepChanges };
+        set((t) => {
+          const lastIdx = t.items.map((i) => i.kind === "action" && i.stepId === stepId).lastIndexOf(true);
+          return { ...t, items: t.items.map((i, idx) => (idx === lastIdx && i.kind === "action" ? { ...i, undo: undoInfo } : i)) };
+        });
       }
       // All tool results go back together in one user message.
       set((t) => ({ ...t, messages: [...t.messages, { role: "user", content: results }] }));
@@ -241,14 +263,34 @@ export async function sendToDirector(text: string, opts: { screen: string; proje
   }
 }
 
-export function undoAction(key: string, itemId: string) {
+type UndoOutcome = { ok: boolean; content: string; label: string };
+
+function undoItem(key: string, itemId: string): UndoOutcome {
   const t = useAgent.getState().threads[key];
   const item = t?.items.find((i) => i.id === itemId);
-  if (!item || item.kind !== "action" || !item.undo || item.undone) return;
-  if (historyDepth() !== item.undo.depthAfter) {
-    useUI.getState().toast({ tone: "warning", title: "Undo the newer changes first", body: "Use ⌘Z to step back through history." });
-    return;
-  }
+  if (!item || item.kind !== "action" || !item.undo || item.undone) return { ok: false, content: "Nothing to undo.", label: "Nothing to undo" };
+  if (historyDepth() !== item.undo.depthAfter)
+    return { ok: false, content: "Newer changes were made after that step; the user must undo those first with ⌘Z.", label: "Undo the newer changes first" };
   undo(item.undo.steps);
-  useAgent.getState().setThread(key, (th) => ({ ...th, items: th.items.map((i) => (i.id === itemId ? { ...i, undone: true } : i)) }));
+  const stepId = item.stepId;
+  useAgent.getState().setThread(key, (th) => ({
+    ...th,
+    items: th.items.map((i) => (i.kind === "action" && (i.id === itemId || (stepId && i.stepId === stepId)) ? { ...i, undone: true } : i)),
+  }));
+  const n = item.undo.changes ?? 1;
+  return { ok: true, content: `OK. Reverted the last step (${n} change${n === 1 ? "" : "s"}). Generated media was kept.`, label: `Undid ${n} change${n === 1 ? "" : "s"}` };
+}
+
+/** Undo button on an action chip: reverts that whole Director step. */
+export function undoAction(key: string, itemId: string) {
+  const r = undoItem(key, itemId);
+  if (!r.ok) useUI.getState().toast({ tone: "warning", title: r.label, body: "Use ⌘Z to step back through history." });
+}
+
+/** "Undo that": revert the Director's most recent undoable step in this conversation (FR-AGT-015). */
+export function undoLastStep(key: string): UndoOutcome {
+  const items = useAgent.getState().threads[key]?.items ?? [];
+  const last = [...items].reverse().find((i) => i.kind === "action" && i.undo && !i.undone);
+  if (!last) return { ok: false, content: "There is no earlier change of yours to undo in this conversation.", label: "Nothing to undo" };
+  return undoItem(key, last.id);
 }
