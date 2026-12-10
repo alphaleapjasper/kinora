@@ -96,6 +96,10 @@ Shortcuts: <kbd>⌘K</kbd> or <kbd>/</kbd> focuses the Director, <kbd>⌘Z</kbd>
 
 Projects are stored in your browser's localStorage. Production storage, auth, the durable job queue, real rendering and C2PA signing are specified in the technical design but not built here. See [RTM.md](docs/requirements/RTM.md) for exactly what is built.
 
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md); your first pull request will ask you to sign the [CLA](CLA.md).
+
 ## License
 
 Kinora is open source under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). If you run a modified version as a network service, you must make your changes available to its users under the same license.
