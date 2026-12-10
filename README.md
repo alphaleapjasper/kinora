@@ -78,7 +78,9 @@ AI video models are astonishing, but turning them into a *finished video* still 
 </table>
 
 <details>
-<summary><b>More: Export and the Explore gallery</b></summary>
+<summary><b>More: the website, Export and the Explore gallery</b></summary>
+<br/>
+<img src="docs/images/landing.jpg" alt="Kinora's landing page: the headline Direct anything, No experience needed, beside a 3D helix of film frames orbiting a glowing orb" />
 <br/>
 <img src="docs/images/export.jpg" alt="Export view with format, resolution, captions and Content Credentials" />
 <img src="docs/images/explore.jpg" alt="Explore gallery of workflow templates by genre" />
@@ -92,7 +94,7 @@ AI video models are astonishing, but turning them into a *finished video* still 
 git clone https://github.com/alphaleapjasper/kinora.git
 cd kinora
 npm install
-npm run dev            # → http://localhost:3000
+npm run dev            # → http://localhost:3000 (website) and http://localhost:3000/app (studio)
 ```
 
 **That's it.** No API keys, no database. Out of the box Kinora runs in guest mode with a rule-based **demo Director** and a **demo provider** that draws procedural keyframes, both clearly labelled *Demo*, so you can try every flow for free.
@@ -136,6 +138,7 @@ In development without an email provider, the sign-in page shows the magic link 
 | `GOOGLE_CLIENT_ID`/`SECRET`, `APPLE_CLIENT_ID`/`SECRET` | Optional social sign-in |
 | `KINORA_WELCOME_CREDITS` | Credits each new workspace starts with (default 300) |
 | `CRON_SECRET` | Protects the hourly maintenance job: releases stale holds, reconciles the ledger, empties the Trash |
+| `NEXT_PUBLIC_SITE_URL` | Your public URL, used for canonical links, the sitemap and social cards (e.g. `https://kinora.app`) |
 
 </details>
 
@@ -177,6 +180,7 @@ flowchart LR
 | Canvas | React Flow 13 with typed ports |
 | Preview and render | Remotion 4 |
 | Database | Postgres with Drizzle ORM and SQL migrations |
+| Website | Server-rendered and static, Three.js (React Three Fiber) hero, Motion, Lenis; sitemap, JSON-LD, generated social cards |
 | Accounts | Better Auth (magic link, Google, Apple) |
 | Tests | Vitest; database tests on in-process Postgres (PGlite), so no server needed |
 
@@ -188,8 +192,10 @@ flowchart LR
 
 ```
 src/
-├── app/                 Pages (Home, Explore, Studio, Sign in) and API routes
-├── components/          Shell, Director dock, Story · Canvas · Edit · Export, composition
+├── app/(marketing)/     Website: landing page and template pages (static, SEO)
+├── app/(app)/           Studio: Home (/app), Explore, Studio, Sign in
+├── app/api/             API routes
+├── components/          Shell, Director dock, Story · Canvas · Edit · Export, composition, marketing
 ├── lib/                 Project model, commands, Director tools, routing, pricing, sync
 └── server/              Database schema, auth, projects, credit ledger
 docs/                    Research, PRD, Technical Design, requirements matrix
@@ -223,6 +229,7 @@ Want to know exactly what's built and what isn't? [**Read the matrix.**](docs/re
 - [x] Accounts, cloud saving, version history and 30-day Trash
 - [x] Server credit ledger with approval tokens and budget caps
 - [x] Kids-safe mode, AI label, adults-only accounts
+- [x] Website with a 3D hero, 24 static template pages and full technical SEO
 
 **Next: the MVP launch**
 - [ ] Server-side generation on a durable job queue

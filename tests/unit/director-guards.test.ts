@@ -109,3 +109,13 @@ describe("undo the Director's last step (FR-AGT-014, FR-AGT-015)", () => {
     expect(undoLastStep("nothing").ok).toBe(false);
   });
 });
+
+describe("navigation after the landing-page move", () => {
+  it("sends the Director's 'home' to the studio home at /app, not the landing page", async () => {
+    const { registerNavigator } = await import("@/lib/nav");
+    const visited: string[] = [];
+    registerNavigator((p) => visited.push(p));
+    await executeTool("navigate", { screen: "home" }, null);
+    expect(visited).toEqual(["/app"]);
+  });
+});

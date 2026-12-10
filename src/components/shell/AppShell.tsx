@@ -89,14 +89,14 @@ function Sidebar({ hydrated }: { hydrated: boolean }) {
   const lastProject = hydrated ? order[0] : undefined;
 
   const items = [
-    { href: "/", label: "Home", icon: Home, active: pathname === "/" },
+    { href: "/app", label: "Home", icon: Home, active: pathname === "/app" },
     { href: "/explore", label: "Explore", icon: Compass, active: pathname.startsWith("/explore") },
-    { href: lastProject ? `/studio/${lastProject}` : "/", label: "Studio", icon: Clapperboard, active: pathname.startsWith("/studio") },
+    { href: lastProject ? `/studio/${lastProject}` : "/app", label: "Studio", icon: Clapperboard, active: pathname.startsWith("/studio") },
   ];
 
   return (
     <nav className="relative z-30 flex w-[72px] shrink-0 flex-col items-center border-r border-white/[0.05] bg-ink-900 py-4" aria-label="Main">
-      <Link href="/" className="mb-6 transition-transform hover:scale-105" aria-label="Kinora home">
+      <Link href="/app" className="mb-6 transition-transform hover:scale-105" aria-label="Kinora studio home">
         <LogoMark size={36} />
       </Link>
       <div className="flex flex-col gap-1.5">

@@ -40,7 +40,7 @@ export default function SignInPage() {
       <Shell>
         <h1 className="font-display text-[34px] text-fog-50">You&apos;re signed in</h1>
         <p className="mt-2 text-[14px] text-fog-400">Your projects save to your account automatically.</p>
-        <Link href="/" className="mt-6 inline-block">
+        <Link href="/app" className="mt-6 inline-block">
           <Button variant="primary">Go to Home</Button>
         </Link>
       </Shell>
@@ -144,7 +144,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-md px-6 pb-20 pt-16">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] text-fog-500 hover:text-fog-100">
+        <Link href="/app" className="inline-flex items-center gap-1.5 text-[13px] text-fog-500 hover:text-fog-100">
           <ArrowLeft className="h-3.5 w-3.5" /> Back
         </Link>
         <div className="mt-8">

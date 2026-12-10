@@ -89,13 +89,13 @@ async function afterSignIn() {
 
 export async function sendMagicLink(email: string) {
   localStorage.setItem("kinora-age-ok", "1");
-  const r = await authClient.signIn.magicLink({ email, callbackURL: "/" });
+  const r = await authClient.signIn.magicLink({ email, callbackURL: "/app" });
   if (r.error) throw new Error(r.error.message ?? "Couldn't send the link.");
 }
 
 export async function signInWithProvider(provider: "google" | "apple") {
   localStorage.setItem("kinora-age-ok", "1");
-  await authClient.signIn.social({ provider, callbackURL: "/" });
+  await authClient.signIn.social({ provider, callbackURL: "/app" });
 }
 
 /** Sign out. Projects saved to the account are removed from this browser; unsaved guest work stays. */
@@ -111,7 +111,7 @@ export async function signOut() {
   useAccount.getState().set({ status: "guest", user: null, credits: { balance: 0, reserved: 0, available: 0 }, ledger: [], revisions: {}, revisionsUser: null });
   // A full reload drops every in-memory trace of the signed-in session.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign("/");
+  window.location.assign("/app");
 }
 
 export async function refreshCredits() {

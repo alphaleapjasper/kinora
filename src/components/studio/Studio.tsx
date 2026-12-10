@@ -45,7 +45,7 @@ export function Studio({ id }: { id: string }) {
         <div className="text-center">
           <div className="font-display text-4xl text-fog-100">This project isn&apos;t here</div>
           <p className="mt-2 text-sm text-fog-500">Projects are saved in this browser. It may have been deleted, or made on another device.</p>
-          <Link href="/" className="mt-6 inline-block">
+          <Link href="/app" className="mt-6 inline-block">
             <Button variant="primary">Start something new</Button>
           </Link>
         </div>

@@ -171,7 +171,9 @@ Training our own foundation video model · accounts for under-18s · live stream
 
 ```
 Kinora
-├── Home / idea launcher            /                       idea box, format chips, attachments, continue, templates for you
+├── Landing page (public, indexed)  /                       3D hero, how it works, Director, views, money, templates, trust, open source, pricing, FAQ
+├── Template pages (public)         /templates, /templates/<id>   static gallery and one page per template (SEO)
+├── Home / idea launcher            /app                    idea box (accepts ?idea=), format chips, attachments, continue, templates for you
 ├── Explore                         /explore                genres, search, filters, featured, trending remixes
 │   └── Workflow detail             /explore?t=<id>         preview, what you can change, pipeline, cost per tier, lineage, licence
 ├── Studio (one project)            /studio/<id>            four tabs sharing one document
@@ -821,6 +823,21 @@ Kids-safe mode is a creation setting for adult creators who make content for chi
 | FR-MOB-001 | Home, Explore, the Director and review playback MUST work on phones (≥ 360 px wide). | M | 1 |
 | FR-MOB-002 | The Studio MUST work on tablets (≥ 1024 px) and show a "best on a larger screen" note below that. | M | 1 |
 | FR-MOB-003 | A native mobile app SHOULD follow once web retention is proven. | O | 3 |
+
+### 11.28 Marketing site and SEO (FR-WEB)
+
+| ID | Requirement | M/O | Ph |
+|---|---|---|---|
+| FR-WEB-001 | The public landing page MUST be at `/`, rendered on the server and prerendered as static HTML; the studio Home moves to `/app`. | M | 1 |
+| FR-WEB-002 | The landing page MUST explain the product end to end: how it works, the Director, the three views, money rules, consistency, templates, trust, open source, pricing and FAQ. | M | 1 |
+| FR-WEB-003 | The hero MUST have an interactive 3D scene that loads after the page is usable, pauses off screen, and is replaced by a static backdrop with reduced motion, Save-Data or no WebGL. | M | 1 |
+| FR-WEB-004 | Clicking an example idea on the landing page MUST open the studio with that idea filled in (`/app?idea=`). | M | 1 |
+| FR-WEB-005 | A public template gallery and one statically generated page per template MUST exist, each linking into the studio. | M | 1 |
+| FR-WEB-006 | Every public page MUST have a unique title (≤ 60 characters) and description (≤ 160), a canonical URL, Open Graph and large Twitter cards, and a generated social image. | M | 1 |
+| FR-WEB-007 | The site MUST publish `sitemap.xml`, `robots.txt`, a web manifest and icons; studio pages MUST be `noindex`. | M | 1 |
+| FR-WEB-008 | Public pages MUST include JSON-LD (Organization, WebSite, SoftwareApplication, FAQPage, CollectionPage, CreativeWork, BreadcrumbList), escaped against script injection, with no invented ratings or reviews. | M | 1 |
+| FR-WEB-009 | Marketing copy MUST match what is built: unbuilt features carry a "Coming soon" tag, prices are labelled early-access, and stats come from the requirements file. | M | 1 |
+| FR-WEB-010 | Public pages MUST score Lighthouse SEO 100, Accessibility ≥ 95 and Best Practices ≥ 95, with Performance ≥ 90 on desktop and as high as practical on mobile, and layout shift below 0.05. | M | 1 |
 
 ## 12. Non-functional requirements
 

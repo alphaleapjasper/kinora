@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, ArrowUp, Copy, Film, Layers, ShieldCheck, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { Badge, Button, cn, timeAgo } from "@/components/ui";
 import { TemplatePoster, projectCover } from "@/components/Poster";
@@ -22,7 +23,9 @@ const EXAMPLES = [
 ];
 
 export default function HomePage() {
-  const [idea, setIdea] = useState("");
+  // An idea handed over from the landing page (/app?idea=...) pre-fills the box.
+  const handedIdea = useSearchParams().get("idea")?.slice(0, 400) ?? "";
+  const [idea, setIdea] = useState(handedIdea);
   const [format, setFormat] = useState<Format | "auto">("auto");
   const [exampleIdx, setExampleIdx] = useState(0);
   const ref = useRef<HTMLTextAreaElement>(null);

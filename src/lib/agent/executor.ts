@@ -145,7 +145,7 @@ export async function executeTool(name: ToolName, data: unknown, projectId: stri
       case "navigate": {
         const i = data as ToolInput<"navigate">;
         const ui = useUI.getState();
-        if (i.screen === "home") go("/");
+        if (i.screen === "home") go("/app");
         else if (i.screen === "explore") {
           ui.set({ exploreGenre: i.genre ?? null, exploreQuery: i.query ?? "" });
           go("/explore");

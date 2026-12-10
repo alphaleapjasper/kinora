@@ -8,23 +8,23 @@ FR-UX-006,Built,"src/components/shell/AppShell.tsx#e.key === ""/""","Code review
 FR-UX-007,Not built,,,
 FR-UX-008,Not built,,,
 FR-UX-009,Built,src/components/ui.tsx#export function useCommit,"Code review and prototype walk-through, Dec 2026",
-FR-UX-010,Built,src/lib/actions.ts#trashOnServer;src/app/page.tsx#Move “${p.title}” to the Trash,"Code review and prototype walk-through, Dec 2026","Signed in: project delete goes to the Trash. Guest: confirmed, not recoverable"
+FR-UX-010,Built,src/lib/actions.ts#trashOnServer;src/app/(app)/app/page.tsx#Move “${p.title}” to the Trash,"Code review and prototype walk-through, Dec 2026","Signed in: project delete goes to the Trash. Guest: confirmed, not recoverable"
 FR-UX-011,Built,src/components/shell/Toasts.tsx#export function Toasts;src/lib/generation.ts#toast,"Code review and prototype walk-through, Dec 2026",
 FR-UX-012,Partial,src/components/studio/CanvasView.tsx#toast,"Code review, Dec 2026",Invalid connections and low credits are explained; moderation blocks do not exist yet
 FR-UX-013,Partial,src/components/studio/Studio.tsx#Draft,"Code review, Dec 2026","Tier names are used throughout, but model names show to everyone because Simple/Pro mode is not built"
 FR-UX-014,Not built,,,
 FR-UX-015,Not built,,,
 FR-UX-016,Built,src/app/globals.css#prefers-reduced-motion,"Code review and prototype walk-through, Dec 2026",
-FR-UX-017,Partial,src/app/page.tsx#How it works,"Code review, Dec 2026",Home explains the loop; there is no first-run onboarding
+FR-UX-017,Partial,src/app/(app)/app/page.tsx#How it works,"Code review, Dec 2026",Home explains the loop; there is no first-run onboarding
 FR-UX-018,Partial,src/lib/account.ts#schedule();src/components/account/AccountUI.tsx#Offline,"Code review, Dec 2026",Edits stay local and retry; the account button shows Offline. No banner yet
 FR-UX-019,Built,src/components/shell/AppShell.tsx#function Splash;src/components/ui.tsx#export function useHydrated,"Code review and prototype walk-through, Dec 2026",
 FR-ACC-001,Partial,src/server/auth.ts#magicLink(,"Code review, Dec 2026",Email magic link works (dev inbox without an email provider); Google and Apple are wired but untested without keys
-FR-ACC-002,Built,src/app/signin/page.tsx#I am 18 or older;src/components/account/AccountUI.tsx#export function AgeGate;src/app/api/me/confirm-age/route.ts#ageConfirmedAt,"Code review and prototype walk-through, Dec 2026",
+FR-ACC-002,Built,src/app/(app)/signin/page.tsx#I am 18 or older;src/components/account/AccountUI.tsx#export function AgeGate;src/app/api/me/confirm-age/route.ts#ageConfirmedAt,"Code review and prototype walk-through, Dec 2026",
 FR-ACC-003,Built,src/server/workspaces.ts#export async function ensurePersonalWorkspace,"Code review and prototype walk-through, Dec 2026",
 FR-ACC-004,Not built,,,
 FR-ACC-005,Built,src/lib/account.ts#export async function pullProjects;src/app/api/projects/[id]/route.ts#saveProject,"Code review and prototype walk-through, Dec 2026",Requires DATABASE_URL; guest mode stays in the browser
 FR-ACC-006,Partial,src/lib/actions.ts#startFromIdea;src/lib/actions.ts#startFromTemplate;src/lib/actions.ts#duplicateProject,"Code review, Dec 2026","Idea, template, remix and duplicate work; importing a project file does not"
-FR-ACC-007,Partial,src/app/page.tsx#duplicateProject,"Code review, Dec 2026",Recent projects rail on Home only; no full project list
+FR-ACC-007,Partial,src/app/(app)/app/page.tsx#duplicateProject,"Code review, Dec 2026",Recent projects rail on Home only; no full project list
 FR-ACC-008,Built,"src/components/studio/Studio.tsx#aria-label=""Project title""","Code review and prototype walk-through, Dec 2026",
 FR-ACC-009,Built,src/lib/actions.ts#duplicateProject,"Code review and prototype walk-through, Dec 2026",
 FR-ACC-010,Built,src/server/projects.ts#TRASH_DAYS = 30;src/components/account/AccountUI.tsx#export function TrashSection,"Code review and prototype walk-through, Dec 2026",Signed-in projects only
@@ -35,41 +35,41 @@ FR-ACC-014,Partial,src/components/studio/ExportView.tsx#Project file,"Code revie
 FR-ACC-015,Not built,,,
 FR-ACC-016,Not built,,,
 FR-ACC-017,Not built,,,
-FR-HOME-001,Built,src/app/page.tsx#placeholder={EXAMPLES[exampleIdx]},"Code review and prototype walk-through, Dec 2026",
-FR-HOME-002,Built,src/app/page.tsx#setInterval,"Code review and prototype walk-through, Dec 2026",
-FR-HOME-003,Built,src/app/page.tsx#function FormatChip,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-001,Built,src/app/(app)/app/page.tsx#placeholder={EXAMPLES[exampleIdx]},"Code review and prototype walk-through, Dec 2026",
+FR-HOME-002,Built,src/app/(app)/app/page.tsx#setInterval,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-003,Built,src/app/(app)/app/page.tsx#function FormatChip,"Code review and prototype walk-through, Dec 2026",
 FR-HOME-004,Built,src/lib/project.ts#FORMAT_META,"Code review and prototype walk-through, Dec 2026",
 FR-HOME-005,Built,src/lib/actions.ts#startFromIdea,"Code review and prototype walk-through, Dec 2026",
-FR-HOME-006,Built,src/app/page.tsx#EXAMPLES,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-006,Built,src/app/(app)/app/page.tsx#EXAMPLES,"Code review and prototype walk-through, Dec 2026",
 FR-HOME-007,Not built,,,
 FR-HOME-008,Not built,,,
 FR-HOME-009,Not built,,,
-FR-HOME-010,Built,src/app/page.tsx#duplicateProject;src/app/page.tsx#deleteProject,"Code review and prototype walk-through, Dec 2026",
-FR-HOME-011,Built,src/app/page.tsx#Featured workflows,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-010,Built,src/app/(app)/app/page.tsx#duplicateProject;src/app/(app)/app/page.tsx#deleteProject,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-011,Built,src/app/(app)/app/page.tsx#Featured workflows,"Code review and prototype walk-through, Dec 2026",
 FR-HOME-012,Not built,,,
-FR-HOME-013,Built,src/app/page.tsx#How it works;src/app/page.tsx#Content Credentials,"Code review and prototype walk-through, Dec 2026",
+FR-HOME-013,Built,src/app/(app)/app/page.tsx#How it works;src/app/(app)/app/page.tsx#Content Credentials,"Code review and prototype walk-through, Dec 2026",
 FR-HOME-014,Not built,,,
 FR-HOME-015,Not built,,,
 FR-EXP-001,Built,src/lib/templates.ts#export const TEMPLATES,"Code review and prototype walk-through, Dec 2026",24 templates in 17 genres covering all 8 formats; target 30
-FR-EXP-002,Built,src/app/explore/page.tsx#counts[g],"Code review and prototype walk-through, Dec 2026",
-FR-EXP-003,Built,src/app/explore/page.tsx#useSearchParams,"Code review and prototype walk-through, Dec 2026",
+FR-EXP-002,Built,src/app/(app)/explore/page.tsx#counts[g],"Code review and prototype walk-through, Dec 2026",
+FR-EXP-003,Built,src/app/(app)/explore/page.tsx#useSearchParams,"Code review and prototype walk-through, Dec 2026",
 FR-EXP-004,Not built,,,
-FR-EXP-005,Partial,src/app/explore/page.tsx#function TemplateCard,"Code review, Dec 2026",Cards lack the cost estimate (it is only in the detail sheet)
-FR-EXP-006,Built,src/app/explore/page.tsx#featured,"Code review and prototype walk-through, Dec 2026",
+FR-EXP-005,Partial,src/app/(app)/explore/page.tsx#function TemplateCard,"Code review, Dec 2026",Cards lack the cost estimate (it is only in the detail sheet)
+FR-EXP-006,Built,src/app/(app)/explore/page.tsx#featured,"Code review and prototype walk-through, Dec 2026",
 FR-EXP-007,Not built,,,
-FR-EXP-008,Partial,src/app/explore/page.tsx#list.length === 0,"Code review, Dec 2026",Empty state exists; no Director hand-off from it
+FR-EXP-008,Partial,src/app/(app)/explore/page.tsx#list.length === 0,"Code review, Dec 2026",Empty state exists; no Director hand-off from it
 FR-EXP-009,Built,src/lib/agent/executor.ts#exploreGenre;src/lib/agent/tools.ts#navigate,"Code review and prototype walk-through, Dec 2026",
 FR-EXP-010,Not built,,,
-FR-EXP-011,Built,src/app/explore/page.tsx#useSearchParams,"Code review and prototype walk-through, Dec 2026",
-FR-EXP-012,Partial,src/app/explore/page.tsx#export default function ExplorePage,"Code review, Dec 2026",Static shell; the grid renders on the client
-FR-EXP-013,Built,src/app/explore/page.tsx#grid-cols,"Code review and prototype walk-through, Dec 2026",
-FR-TPL-001,Built,src/app/explore/page.tsx#function TemplateSheet,"Code review and prototype walk-through, Dec 2026",
-FR-TPL-002,Partial,src/app/explore/page.tsx#t.slots.map,"Code review, Dec 2026",Slots shown with labels and placeholders but are untyped text fields
+FR-EXP-011,Built,src/app/(app)/explore/page.tsx#useSearchParams,"Code review and prototype walk-through, Dec 2026",
+FR-EXP-012,Partial,src/app/(app)/explore/page.tsx#export default function ExplorePage,"Code review, Dec 2026",Static shell; the grid renders on the client
+FR-EXP-013,Built,src/app/(app)/explore/page.tsx#grid-cols,"Code review and prototype walk-through, Dec 2026",
+FR-TPL-001,Built,src/app/(app)/explore/page.tsx#function TemplateSheet,"Code review and prototype walk-through, Dec 2026",
+FR-TPL-002,Partial,src/app/(app)/explore/page.tsx#t.slots.map,"Code review, Dec 2026",Slots shown with labels and placeholders but are untyped text fields
 FR-TPL-003,Partial,src/lib/project.ts#pipelineFor,"Code review, Dec 2026",Step chips only; no read-only graph in Pro mode
-FR-TPL-004,Built,src/app/explore/page.tsx#Cast (locked for consistency),"Code review and prototype walk-through, Dec 2026",
-FR-TPL-005,Partial,src/app/explore/page.tsx#Full production,"Code review, Dec 2026","One estimate at the current tier, not all three tiers"
-FR-TPL-006,Built,src/app/explore/page.tsx#Use this workflow,"Code review and prototype walk-through, Dec 2026",
-FR-TPL-007,Built,src/app/explore/page.tsx#Remix with my idea;src/lib/actions.ts#remixTemplateWithIdea,"Code review and prototype walk-through, Dec 2026",
+FR-TPL-004,Built,src/app/(app)/explore/page.tsx#Cast (locked for consistency),"Code review and prototype walk-through, Dec 2026",
+FR-TPL-005,Partial,src/app/(app)/explore/page.tsx#Full production,"Code review, Dec 2026","One estimate at the current tier, not all three tiers"
+FR-TPL-006,Built,src/app/(app)/explore/page.tsx#Use this workflow,"Code review and prototype walk-through, Dec 2026",
+FR-TPL-007,Built,src/app/(app)/explore/page.tsx#Remix with my idea;src/lib/actions.ts#remixTemplateWithIdea,"Code review and prototype walk-through, Dec 2026",
 FR-TPL-008,Not built,,,
 FR-TPL-009,Not built,,,
 FR-TPL-010,Not built,,,
@@ -279,7 +279,7 @@ FR-CAP-006,Not built,,,
 FR-CAP-007,Not built,,,
 FR-RMX-001,Partial,src/lib/types.ts#export interface RecipeSlot,"Code review, Dec 2026",Slots are untyped text
 FR-RMX-002,Not built,,,
-FR-RMX-003,Partial,src/app/explore/page.tsx#t.slots.map,"Code review, Dec 2026",Text inputs only
+FR-RMX-003,Partial,src/app/(app)/explore/page.tsx#t.slots.map,"Code review, Dec 2026",Text inputs only
 FR-RMX-004,Built,src/lib/commands.ts#remixProject,"Code review and prototype walk-through, Dec 2026",
 FR-RMX-005,Built,src/lib/actions.ts#duplicateProject,"Code review and prototype walk-through, Dec 2026",
 FR-RMX-006,Not built,,,
@@ -523,7 +523,7 @@ TR-ARC-003,Built,src/lib/agent/demo.ts#export;src/lib/art.ts#offline,"Code revie
 TR-ARC-004,Built,src/app/api/agent/route.ts#process.env.ANTHROPIC_API_KEY;src/app/api/generate/route.ts#process.env.FAL_KEY,"Code review and prototype walk-through, Dec 2026",
 TR-ARC-005,Built,src/server/projects.ts#export async function saveProject,"Code review and prototype walk-through, Dec 2026",When DATABASE_URL is set; the browser keeps a local copy
 TR-ARC-006,Not built,,,
-TR-ARC-007,Partial,src/app/explore/page.tsx#export default function ExplorePage,"Code review, Dec 2026",Static shell; client-rendered grid
+TR-ARC-007,Partial,src/app/(app)/explore/page.tsx#export default function ExplorePage,"Code review, Dec 2026",Static shell; client-rendered grid
 TR-ARC-008,Built,src/components/shell/AppShell.tsx#function Splash,"Code review and prototype walk-through, Dec 2026",
 TR-STK-001,Built,"package.json#""typecheck""","Code review and prototype walk-through, Dec 2026",
 TR-STK-002,Partial,docs/TECHNICAL_DESIGN.md#Licence audit,"Code review, Dec 2026",Main libraries recorded; no full inventory
@@ -743,3 +743,13 @@ DL-011,Not built,,,
 DL-012,Built,scripts/check-requirements.mjs#RTM.md,"Code review and prototype walk-through, Dec 2026",
 DL-013,Partial,docs/TECHNICAL_DESIGN.md#Licence audit,"Code review, Dec 2026",Main libraries only
 DL-014,Not built,,,
+FR-WEB-001,Built,src/app/(marketing)/page.tsx#export default function LandingPage;src/app/(app)/app/page.tsx#export default function HomePage,"Code review and browser walk-through (Playwright, Lighthouse), Dec 2026",Prerendered static (revalidates hourly for the GitHub star count)
+FR-WEB-002,Built,"src/app/(marketing)/page.tsx#id=""how-it-works"";src/app/(marketing)/page.tsx#id=""pricing"";src/app/(marketing)/page.tsx#id=""faq""","Code review and browser walk-through (Playwright, Lighthouse), Dec 2026",
+FR-WEB-003,Built,src/components/marketing/HeroScene.tsx#The Director's constellation;src/components/marketing/HeroSceneLoader.tsx#function canRun3D,"Code review and browser walk-through (Playwright, Lighthouse), Dec 2026",Loads on first interaction or after idle; pauses off screen
+FR-WEB-004,Built,"src/components/marketing/HeroIdeaBox.tsx#?idea=;src/app/(app)/app/page.tsx#useSearchParams().get(""idea"")","Code review and browser walk-through (Playwright, Lighthouse), Dec 2026",
+FR-WEB-005,Built,src/app/(marketing)/templates/page.tsx#export default function TemplatesPage;src/app/(marketing)/templates/[id]/page.tsx#export function generateStaticParams,"Code review and browser walk-through (Playwright, Lighthouse), Dec 2026",24 static template pages
+FR-WEB-006,Built,src/lib/seo.ts#export function pageMeta;src/app/opengraph-image.tsx#ogCard;tests/unit/seo.test.ts#search-result limits,"Code review and browser walk-through (Playwright, Lighthouse), Dec 2026",
+FR-WEB-007,Built,src/app/sitemap.ts#export default function sitemap;src/app/robots.ts#disallow;src/app/manifest.ts#start_url;src/app/(app)/layout.tsx#index: false,"Code review and browser walk-through (Playwright, Lighthouse), Dec 2026",
+FR-WEB-008,Built,src/lib/jsonld.ts#\\u003c;src/app/(marketing)/page.tsx#FAQPage;src/app/(marketing)/templates/[id]/page.tsx#BreadcrumbList,"Code review and browser walk-through (Playwright, Lighthouse), Dec 2026",
+FR-WEB-009,Built,src/lib/site.ts#soon: true;src/server/marketing-data.ts#export async function getRequirementStats,"Code review and browser walk-through (Playwright, Lighthouse), Dec 2026",
+FR-WEB-010,Partial,tests/unit/seo.test.ts#technical SEO,"Code review and browser walk-through (Playwright, Lighthouse), Dec 2026","Lighthouse: SEO 100, Accessibility 100, Best Practices 100 on all pages; Performance 100 desktop, 97 mobile (templates), 87–89 mobile (landing, simulated slow 4G); CLS ≤ 0.04"

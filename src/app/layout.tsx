@@ -1,31 +1,32 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
-import "@xyflow/react/dist/style.css";
 import "./globals.css";
-import { Suspense } from "react";
-import { AppShell } from "@/components/shell/AppShell";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Kinora · Direct anything",
-  description: "The AI film studio anyone can direct: shorts, reels, dramas, kids' lessons and ads, with a Director on every screen.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: ["AI video generator", "AI film studio", "AI video editor", "text to video", "AI ad maker", "AI shorts", "micro drama", "kids educational videos", "open source"],
+  authors: [{ name: "Kinora contributors" }],
+  creator: SITE_NAME,
+  openGraph: { type: "website", siteName: SITE_NAME, title: SITE_TITLE, description: SITE_DESCRIPTION, url: "/", locale: "en_US" },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
 export const viewport: Viewport = {
   themeColor: "#08080b",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
-      <body>
-        {/* Everything below depends on the URL and on browser storage, so it streams in on the client. */}
-        <Suspense fallback={<div className="h-dvh bg-ink-950" />}>
-          <AppShell>{children}</AppShell>
-        </Suspense>
-      </body>
+    <html lang="en" className={GeistSans.variable}>
+      <body>{children}</body>
     </html>
   );
 }
