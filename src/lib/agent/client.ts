@@ -8,6 +8,7 @@ import { validateToolInput } from "./tools";
 import { executeTool } from "./executor";
 import { available, historyDepth, undo, useProjects, useUI } from "../store";
 import { uid } from "../project";
+import { activeRoute } from "../providers/settings";
 
 type MessageParam = Anthropic.Beta.Messages.BetaMessageParam;
 type ContentBlock = Anthropic.Beta.Messages.BetaContentBlock;
@@ -30,6 +31,8 @@ interface AgentState {
   busyKey: string | null;
   mode: "live" | "demo" | "unknown";
   model: string;
+  /** Provider billing the Director's tokens when it runs on the person's own account. */
+  billedTo?: string;
   abort: AbortController | null;
   setThread: (key: string, fn: (t: Thread) => Thread) => void;
   reset: (key: string) => void;
@@ -82,6 +85,7 @@ interface StreamEvent {
   t: "mode" | "text" | "tool" | "final" | "error" | "notice" | "reset";
   mode?: "live" | "demo";
   model?: string;
+  billedTo?: string;
   d?: string;
   name?: string;
   id?: string;
@@ -92,7 +96,10 @@ interface StreamEvent {
 }
 
 async function streamTurn(messages: MessageParam[], signal: AbortSignal, onEvent: (e: StreamEvent) => void): Promise<StreamEvent | null> {
-  const res = await fetch("/api/agent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages }), signal });
+  // The person's own model account for the Director, when they chose one in Settings → Models.
+  const own = activeRoute("director");
+  const director = own ? { credential: own.credential, model: own.model } : undefined;
+  const res = await fetch("/api/agent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages, director }), signal });
   if (!res.ok || !res.body) {
     const j = (await res.json().catch(() => ({}))) as { error?: string };
     throw new Error(j.error ?? `Director unavailable (${res.status})`);
@@ -147,7 +154,7 @@ export async function sendToDirector(text: string, opts: { screen: string; proje
       const assistantId = uid("it");
       let streamed = "";
       const final = await streamTurn(useAgent.getState().threads[key].messages, controller.signal, (ev) => {
-        if (ev.t === "mode") useAgent.setState({ mode: ev.mode ?? "unknown", model: ev.model ?? "" });
+        if (ev.t === "mode") useAgent.setState({ mode: ev.mode ?? "unknown", model: ev.model ?? "", billedTo: ev.billedTo });
         if (ev.t === "notice") set((t) => ({ ...t, items: [...t.items, { id: uid("it"), kind: "notice", text: ev.text ?? "", tone: "info" }] }));
         if (ev.t === "reset") {
           streamed = "";

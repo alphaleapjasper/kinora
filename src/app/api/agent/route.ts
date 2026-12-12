@@ -3,6 +3,14 @@ import Anthropic from "@anthropic-ai/sdk";
 import { DIRECTOR_SYSTEM } from "@/lib/agent/system";
 import { toolDefinitions } from "@/lib/agent/tools";
 import { demoTurn } from "@/lib/agent/demo";
+import { getProvider } from "@/lib/providers/catalog";
+import { AppError } from "@/server/errors";
+import { clientKey, rateLimit } from "@/server/rate-limit";
+import { credentialRef, resolveCredential } from "@/server/providers/connections";
+import { chatBaseUrl } from "@/server/providers/registry";
+import { runOpenAIChat, type AnthropicMessage, type AnthropicTool } from "@/server/providers/openai-chat";
+import type { Credential } from "@/server/providers/http";
+import { z } from "zod";
 
 export const maxDuration = 300;
 
@@ -19,18 +27,31 @@ function liveEnabled(): boolean {
 
 class TruncatedToolInput extends Error {}
 
-async function runLive(messages: Anthropic.Beta.Messages.BetaMessageParam[], send: Send, signal: AbortSignal) {
-  const client = new Anthropic();
-  send({ t: "mode", mode: "live", model: MODEL });
+interface LiveOpts {
+  /** The person's own Anthropic key; absent means the platform key. */
+  apiKey?: string;
+  model: string;
+}
+
+async function runLive(messages: Anthropic.Beta.Messages.BetaMessageParam[], send: Send, signal: AbortSignal, opts: LiveOpts = { model: MODEL }) {
+  const client = opts.apiKey ? new Anthropic({ apiKey: opts.apiKey, authToken: null }) : new Anthropic();
+  const own = Boolean(opts.apiKey);
+  // The platform model gets the tuned settings; a model the person picked gets only portable ones.
+  const tuned = opts.model === MODEL;
+  send({ t: "mode", mode: "live", model: opts.model, billedTo: own ? "Anthropic" : undefined });
   for (let attempt = 0; ; attempt++) {
     try {
       const stream = client.beta.messages.stream(
         {
-          model: MODEL,
+          model: opts.model,
           max_tokens: 32000,
-          betas: ["server-side-fallback-2026-07-01"],
-          fallbacks: "default", // re-serve safety declines on a fallback model inside the same call
-          output_config: { effort: "medium" },
+          ...(tuned
+            ? {
+                betas: ["server-side-fallback-2026-07-01"],
+                fallbacks: "default" as const, // re-serve safety declines on a fallback model inside the same call
+                output_config: { effort: "medium" as const },
+              }
+            : {}),
           cache_control: { type: "ephemeral" },
           system: [{ type: "text", text: DIRECTOR_SYSTEM }],
           tools: TOOLS,
@@ -77,32 +98,68 @@ async function runDemo(messages: unknown[], send: Send, notice?: string) {
   });
 }
 
+const directorSchema = z.object({ credential: credentialRef, model: z.string().min(1).max(200) });
+
+/** The Director on the person's own account: Anthropic natively, everyone else over OpenAI-compatible chat. */
+async function runOwn(messages: unknown[], send: Send, signal: AbortSignal, cred: Credential, model: string) {
+  const def = getProvider(cred.providerId);
+  if (def?.chatProtocol === "anthropic") return runLive(messages as Anthropic.Beta.Messages.BetaMessageParam[], send, signal, { apiKey: cred.key, model });
+  const baseUrl = await chatBaseUrl(cred);
+  send({ t: "mode", mode: "live", model, billedTo: def?.name });
+  const final = await runOpenAIChat(
+    { providerId: cred.providerId, baseUrl, key: cred.key, model, system: DIRECTOR_SYSTEM, tools: TOOLS as unknown as AnthropicTool[], messages: messages as AnthropicMessage[], signal },
+    { onText: (d) => send({ t: "text", d }), onTool: (id, name) => send({ t: "tool", id, name }) },
+  );
+  send({ t: "final", content: final.content, stop_reason: final.stop_reason, usage: final.usage, model });
+}
+
 export async function POST(req: Request) {
   const raw = await req.text();
   if (raw.length > MAX_BODY_BYTES) return Response.json({ error: "Conversation too large" }, { status: 413 });
-  let body: { messages?: unknown };
+  let body: { messages?: unknown; director?: unknown };
   try {
-    body = JSON.parse(raw) as { messages?: unknown };
+    body = JSON.parse(raw) as { messages?: unknown; director?: unknown };
   } catch {
     return Response.json({ error: "Invalid JSON" }, { status: 400 });
   }
   const messages = Array.isArray(body.messages) ? body.messages : null;
   if (!messages?.length) return Response.json({ error: "messages required" }, { status: 400 });
 
+  // Resolve the person's own credential before streaming, so a bad reference is a plain HTTP error.
+  let own: { cred: Credential; model: string } | null = null;
+  if (body.director !== undefined && body.director !== null) {
+    const parsed = directorSchema.safeParse(body.director);
+    if (!parsed.success) return Response.json({ error: "Invalid Director settings" }, { status: 400 });
+    try {
+      rateLimit(clientKey(req, "agent-own"), 120, 60_000);
+      own = { cred: await resolveCredential(req, parsed.data.credential), model: parsed.data.model };
+    } catch (e) {
+      const status = e instanceof AppError ? e.status : 500;
+      return Response.json({ error: e instanceof AppError ? e.message : "Couldn't load your Director connection." }, { status });
+    }
+  }
+
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
       const send: Send = (event) => controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
       try {
-        if (liveEnabled()) await runLive(messages as Anthropic.Beta.Messages.BetaMessageParam[], send, req.signal);
+        if (own) await runOwn(messages, send, req.signal, own.cred, own.model);
+        else if (liveEnabled()) await runLive(messages as Anthropic.Beta.Messages.BetaMessageParam[], send, req.signal);
         else await runDemo(messages, send);
       } catch (err) {
-        if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
+        const name = own ? (getProvider(own.cred.providerId)?.name ?? "your provider") : "";
+        if (own && (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError)) {
+          // Never fall back to the platform model on the person's behalf: tell them their key failed.
+          send({ t: "error", message: `${name} rejected your key. Check it in Settings → Models.` });
+        } else if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
           await runDemo(messages, send, "Live Director credentials were rejected, so the demo Director answered instead.");
         } else if (err instanceof Anthropic.RateLimitError) {
-          send({ t: "error", message: "The Director is busy (rate limited). Try again in a moment." });
+          send({ t: "error", message: own ? `${name} is rate limiting your account. Try again in a moment.` : "The Director is busy (rate limited). Try again in a moment." });
         } else if (err instanceof Anthropic.APIError) {
           send({ t: "error", message: `Director error ${err.status ?? ""}: ${err.message}`.trim() });
+        } else if (err instanceof AppError) {
+          send({ t: "error", message: err.message });
         } else if (!req.signal.aborted) {
           send({ t: "error", message: err instanceof Error ? err.message : "Unknown error" });
         }

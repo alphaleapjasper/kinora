@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, Check, ChevronRight, Loader2, RotateCcw, Square, Undo2, X, AlertCircle, Eye, MessageSquareText } from "lucide-react";
 import { cn, IconButton } from "../ui";
 import { ApprovalCard } from "../shell/Approval";
 import { sendToDirector, stopDirector, threadKey, undoAction, useAgent, type ChatItem } from "@/lib/agent/client";
 import { useProjects, useUI } from "@/lib/store";
+import { activeRoute, useModelSettings } from "@/lib/providers/settings";
 
 function useScreen(): { screen: string; label: string } {
   const pathname = usePathname();
@@ -42,6 +44,10 @@ export function DirectorDock() {
   const items = useMemo(() => thread?.items ?? [], [thread]);
   const busy = busyKey !== null;
   const directorApprovals = approvals.filter((a) => a.source === "director");
+  // Re-read when the person changes their Director choice or connections.
+  useModelSettings((s) => s.routes.director);
+  useModelSettings((s) => s.account.length + s.local.length);
+  const ownDirector = activeRoute("director");
 
   useEffect(() => {
     if (useAgent.getState().mode !== "unknown") return;
@@ -95,12 +101,19 @@ export function DirectorDock() {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 text-[14px] font-semibold">
             Director
-            <span
-              className={cn("rounded-md px-1.5 py-0.5 text-[10px] font-medium", mode === "live" ? "bg-mint/15 text-mint" : "bg-amber/15 text-amber")}
-              title={mode === "live" ? "Powered by Claude via the Anthropic API" : "Demo mode: set ANTHROPIC_API_KEY to use Claude. The demo Director uses rules, not a model."}
+            <Link
+              href="/settings"
+              className={cn("max-w-[150px] truncate rounded-md px-1.5 py-0.5 text-[10px] font-medium", ownDirector || mode === "live" ? "bg-mint/15 text-mint" : "bg-amber/15 text-amber")}
+              title={
+                ownDirector
+                  ? `${ownDirector.model} on your ${ownDirector.providerName} account. Change in Settings → Models.`
+                  : mode === "live"
+                    ? "Claude via Kinora. Use your own model account in Settings → Models."
+                    : "Demo mode: the demo Director uses rules, not a model. Connect your own model in Settings → Models."
+              }
             >
-              {mode === "live" ? "Claude Opus 5.5" : mode === "demo" ? "Demo" : "…"}
-            </span>
+              {ownDirector ? ownDirector.model : mode === "live" ? "Claude Opus 5.5" : mode === "demo" ? "Demo" : "…"}
+            </Link>
           </div>
           <div className="truncate text-[11.5px] text-fog-500">Your creative partner on every screen</div>
         </div>

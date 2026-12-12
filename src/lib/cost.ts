@@ -7,7 +7,12 @@ export interface CostLine {
   label: string;
   model: string;
   credits: number;
+  /** Set when the person's own provider account pays (bring your own key): credits is 0. */
+  billedTo?: string;
 }
+
+/** Kinds routed to the person's own provider account, with the model they picked. */
+export type ByokPricing = Partial<Record<GenKind, { model: string; billedTo: string }>>;
 
 export interface CostEstimate {
   lines: CostLine[];
@@ -16,11 +21,19 @@ export interface CostEstimate {
 
 export const RENDER_COST: Record<string, number> = { "720p": 2, "1080p": 5, "4k": 15 };
 
-export function estimate(project: Project, kinds: GenKind[], sceneIds?: string[], tierOverride?: Tier): CostEstimate {
+const NOUN: Record<GenKind, string> = { image: "keyframe", video: "shot", voice: "voice line", music: "music bed" };
+
+export function estimate(project: Project, kinds: GenKind[], sceneIds?: string[], tierOverride?: Tier, byok: ByokPricing = {}): CostEstimate {
   const tier = tierOverride ?? project.settings.tier;
   const scenes = sceneIds?.length ? project.scenes.filter((s) => sceneIds.includes(s.id)) : project.scenes;
   const lines: CostLine[] = [];
   for (const kind of kinds) {
+    const own = byok[kind];
+    if (own) {
+      const n = kind === "music" ? 1 : scenes.length;
+      if (n > 0) lines.push({ label: kind === "music" ? "Music bed" : `${n} ${NOUN[kind]}${n === 1 ? "" : "s"}`, model: own.model, credits: 0, billedTo: own.billedTo });
+      continue;
+    }
     if (kind === "music") {
       const m = routeModel("music", tier);
       lines.push({ label: "Music bed", model: m.name, credits: m.price });

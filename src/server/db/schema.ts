@@ -268,3 +268,35 @@ export const auditLog = pgTable(
   },
   (t) => [index("audit_log_ws_idx").on(t.workspaceId, t.createdAt)],
 );
+
+/* ───────────── Provider connections (bring your own key) ───────────── */
+
+/**
+ * A person's own account at a model provider. The key is sealed with AES-256-GCM
+ * (server/providers/secrets.ts) and never sent back to the browser.
+ */
+export const providerConnections = pgTable(
+  "provider_connections",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    providerId: text("provider_id").notNull(),
+    label: text("label").notNull(),
+    secretSealed: text("secret_sealed").notNull(),
+    keyHint: text("key_hint").notNull().default(""),
+    baseUrl: text("base_url"),
+    via: text("via").notNull().default("api_key"),
+    status: text("status").notNull().default("ok"),
+    lastError: text("last_error"),
+    lastCheckedAt: ts("last_checked_at"),
+    createdBy: text("created_by").notNull(),
+    createdAt: created(),
+  },
+  (t) => [
+    index("provider_connections_ws_idx").on(t.workspaceId),
+    check("provider_connections_status", sql`${t.status} in ('ok','failed')`),
+    check("provider_connections_via", sql`${t.via} in ('api_key','oauth')`),
+  ],
+);
