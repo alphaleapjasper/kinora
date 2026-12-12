@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Compass, Home, Clapperboard, Library, MessageSquareText, Coins } from "lucide-react";
+import { Compass, Home, Clapperboard, Library, MessageSquareText, Coins, Plug } from "lucide-react";
 import { cn, Credits, useHydrated, timeAgo } from "../ui";
 import { LogoMark } from "./Logo";
 import { Toasts } from "./Toasts";
@@ -92,6 +92,7 @@ function Sidebar({ hydrated }: { hydrated: boolean }) {
     { href: "/app", label: "Home", icon: Home, active: pathname === "/app" },
     { href: "/explore", label: "Explore", icon: Compass, active: pathname.startsWith("/explore") },
     { href: lastProject ? `/studio/${lastProject}` : "/app", label: "Studio", icon: Clapperboard, active: pathname.startsWith("/studio") },
+    { href: "/settings", label: "Models", icon: Plug, active: pathname.startsWith("/settings") },
   ];
 
   return (

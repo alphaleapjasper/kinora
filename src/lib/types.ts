@@ -25,6 +25,8 @@ export interface AssetRef {
   cost: number;
   createdAt: number;
   demo?: boolean;
+  /** Provider account that paid, when it was the person's own (bring your own key). */
+  billedTo?: string;
 }
 
 export interface Character {

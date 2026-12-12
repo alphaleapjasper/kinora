@@ -513,6 +513,29 @@ The catalog is data (`catalog.yaml` loaded into Postgres, refreshed every minute
 | TR-GW-017 | Per-provider concurrency limits MUST be enforced with queues keyed by provider and model. | NFR-PRF-006 | M | 1 |
 | TR-GW-018 | Feature flags MUST control new models and capabilities per workspace. | FR-ADM-004 | M | 1 |
 
+### 8.6 Bring your own provider account
+
+People can run any capability on their own provider account instead of Kinora credits. Research, provider list and rationale: [PROVIDERS.md](./PROVIDERS.md).
+
+- **Catalog** (`src/lib/providers/catalog.ts`): providers as data, with capabilities, auth style, key page, chat protocol and model suggestions; `status` is `available` (adapter built) or `planned`.
+- **Connections** (`provider_connections`, `src/server/providers/connections.ts`): signed-in keys are sealed with AES-256-GCM (`KINORA_SECRETS_KEY`, AAD `workspaceId:connectionId`) and never returned. Guest keys stay in browser storage and travel inline per request. Every key is tested with a non-generating call before it is saved.
+- **Routes** (`src/lib/providers/settings.ts`): per capability, Kinora credits or `{connectionId, model}`. Model ids are free text with catalog and live-list suggestions.
+- **Media adapters** (`src/server/providers/adapters/*`): fal, Replicate, OpenRouter, Google, Runway, Luma, BytePlus, OpenAI, ElevenLabs. Each one submits, polls and copies the output into the media store (`src/server/media.ts`, served at `/api/media/[file]`).
+- **Director**: Anthropic natively with the person's key; every other provider through `/chat/completions` with tool translation (`src/server/providers/openai-chat.ts`).
+- **Billing**: own-account lines carry `billedTo` and 0 credits. `/api/quotes` re-checks every own-account route against the workspace's saved connections before waiving credits. Approval is always explicit for own-account spend, and own-account failures never fall back to Kinora-paid models.
+
+| ID | Requirement | Traces | M/O | Ph |
+|---|---|---|---|---|
+| TR-BYO-001 | Providers MUST be described as catalog data (capabilities, auth, key page, chat protocol, model suggestions, status). | FR-CRD-019 | M | 1 |
+| TR-BYO-002 | Saved provider keys MUST be encrypted at rest (AES-256-GCM, bound to workspace and connection) and MUST NOT be returned to the browser; only the last four characters may be shown. | FR-CRD-019 | M | 1 |
+| TR-BYO-003 | The server MUST waive credits only for kinds routed to a saved connection in the same workspace whose provider supports that kind. | FR-CRD-021 | M | 1 |
+| TR-BYO-004 | The Director MUST run on Anthropic natively and on any OpenAI-compatible chat API by translating messages, tools and streamed tool calls. | FR-CRD-020 | M | 1 |
+| TR-BYO-005 | A key MUST be tested with a call that spends no generation before it is saved. | FR-CRD-019 | M | 1 |
+| TR-BYO-006 | Person-supplied base URLs MUST use https and MUST NOT resolve to private, loopback or link-local addresses unless the operator opts in. | FR-CRD-019 | M | 1 |
+| TR-BYO-007 | Outputs that arrive as bytes or behind provider auth MUST be stored by Kinora and served from Kinora URLs. | FR-GEN-019 | M | 1 |
+| TR-BYO-008 | Guest keys MUST stay in the browser and MUST NOT be stored or logged by the server. | FR-CRD-019 | M | 1 |
+| TR-BYO-009 | Key-test and generation endpoints MUST be rate limited per client. | FR-CRD-019 | M | 1 |
+
 ---
 
 ## 9. Character and style consistency pipeline
@@ -1029,6 +1052,7 @@ Durations assume 3–4 engineers or an equivalent agent-assisted team **[EST]**.
 | D-T10 | Model catalog | YAML in the repo loaded into Postgres, hot-reloaded, nightly price check | Decided |
 | D-T11 | Director model | Claude Opus 5.5 in the prototype behind an adapter; final after VAL-008 | Open |
 | D-T12 | Retired models | Status `retired` in the catalog; outputs kept; routing excludes it (Sora removed Dec 2026) | Decided |
+| D-T13 | Bring your own key | Per-capability choice of Kinora credits or the person's own connection; sealed keys; OpenAI-compatible Director translation (§8.6) | Decided |
 
 ---
 
@@ -1046,6 +1070,10 @@ Durations assume 3–4 engineers or an equivalent agent-assisted team **[EST]**.
 | `GOOGLE_CLIENT_ID`/`SECRET`, `APPLE_CLIENT_ID`/`SECRET` | Optional social sign-in |
 | `KINORA_WELCOME_CREDITS` | Credits granted to each new workspace (default 300) |
 | `CRON_SECRET` | Protects `POST /api/cron/maintenance` (sweeper, reconciliation, Trash purge, version pruning) |
+| `KINORA_SECRETS_KEY` | 32 random bytes, base64 (`openssl rand -base64 32`). Encrypts saved provider keys; required in production. Changing it makes saved keys unreadable |
+| `KINORA_MEDIA_DIR` | Where generated media is stored (default `.data/media`) |
+| `KINORA_ALLOW_LOCAL_PROVIDERS` | `1` allows http and private-network addresses for the OpenAI-compatible provider (Ollama, LM Studio). Development only |
+| `KINORA_ELEVENLABS_VOICE` | ElevenLabs voice id used for voiceover on a person's own account |
 
 ## Appendix B: Known prototype gaps
 
@@ -1055,6 +1083,7 @@ The full list is generated in [requirements/RTM.md](./requirements/RTM.md). The 
 - Saves are whole documents with optimistic revisions; a conflict keeps both versions rather than rebasing commands.
 - Generation still runs from the browser and reports each success to the ledger; charges are clamped to the approved quote, but production must run jobs server-side (TR-ARC-006).
 - Render, C2PA signing and provider fallback are simulated; the fal path has not been run with a real key.
+- Own-account (bring your own key) adapters follow each provider's public docs but have not been run against live accounts; media is stored on local disk and rate limits are per process (§8.6, PROVIDERS.md §5).
 - There is no Library, Simple/Pro switch, SRT/VTT download or watermark.
 
 ## Appendix C: Changes from TD v1

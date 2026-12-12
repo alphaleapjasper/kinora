@@ -30,7 +30,8 @@ export const MODEL_REGISTRY: ModelEntry[] = [
   { id: "wan-2.5", name: "Wan 2.5", vendor: "Alibaba", kind: "video", tiers: ["draft", "balanced"], strengths: { realism: 0.7, motion: 0.7, dialogue: 0.4, stylized: 0.75, consistency: 0.65 }, price: 5, latencySec: 40, failureRate: 0.04 },
   { id: "kling-3", name: "Kling 3.0", vendor: "Kuaishou", kind: "video", tiers: ["balanced", "cinematic"], strengths: { realism: 0.85, motion: 0.92, dialogue: 0.7, stylized: 0.8, consistency: 0.85 }, price: 10, latencySec: 60, failureRate: 0.03 },
   { id: "seedance-2", name: "Seedance 2.0", vendor: "ByteDance", kind: "video", tiers: ["balanced", "cinematic"], strengths: { realism: 0.88, motion: 0.85, dialogue: 0.92, stylized: 0.82, consistency: 0.84 }, nativeAudio: true, price: 12, latencySec: 55, failureRate: 0.03 },
-  { id: "veo-3.1", name: "Veo 3.1", vendor: "Google", kind: "video", tiers: ["cinematic"], strengths: { realism: 0.93, motion: 0.86, dialogue: 0.9, stylized: 0.74, consistency: 0.82 }, nativeAudio: true, price: 25, latencySec: 75, failureRate: 0.02 },
+  // Gemini Omni Flash replaced Veo 3.1 Preview in the Gemini API on 22 Oct 2026 (docs/PROVIDERS.md).
+  { id: "gemini-omni-flash", name: "Gemini Omni Flash", vendor: "Google", kind: "video", tiers: ["cinematic"], strengths: { realism: 0.93, motion: 0.87, dialogue: 0.9, stylized: 0.76, consistency: 0.86 }, nativeAudio: true, price: 25, latencySec: 75, failureRate: 0.02 },
   // Audio
   { id: "gemini-flash-tts", name: "Gemini 3.1 Flash TTS", vendor: "Google", kind: "voice", tiers: ["draft", "balanced"], strengths: { realism: 0.85, motion: 0, dialogue: 0.85, stylized: 0, consistency: 0.9 }, price: 1, latencySec: 3, failureRate: 0.005 },
   { id: "eleven-v3", name: "Eleven v3", vendor: "ElevenLabs", kind: "voice", tiers: ["balanced", "cinematic"], strengths: { realism: 0.95, motion: 0, dialogue: 0.95, stylized: 0, consistency: 0.92 }, price: 2, latencySec: 4, failureRate: 0.005 },
@@ -45,6 +46,7 @@ export const MODEL_REGISTRY: ModelEntry[] = [
  */
 export const RETIRED_MODELS: { id: string; name: string; vendor: string; retiredOn: string; reason: string }[] = [
   { id: "sora-2", name: "Sora 2", vendor: "OpenAI", retiredOn: "2026-09-24", reason: "OpenAI discontinued the Sora API" },
+  { id: "veo-3.1", name: "Veo 3.1", vendor: "Google", retiredOn: "2026-10-22", reason: "Google shut down the Veo 3.1 Preview models in the Gemini API; Gemini Omni Flash replaces them" },
 ];
 
 const TIER_WEIGHTS: Record<Tier, { price: number; latency: number }> = {

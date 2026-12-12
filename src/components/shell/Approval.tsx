@@ -10,6 +10,7 @@ export function ApprovalCard({ req, compact }: { req: ApprovalRequest; compact?:
   const projectId = useUI((s) => s.currentProjectId);
   const [auto, setAuto] = useState(false);
   const after = available() - req.total;
+  const own = req.lines.some((l) => l.billedTo);
   const approve = () => {
     if (auto && projectId) {
       useProjects.getState().update(projectId, (p) => ({ ...p, settings: { ...p.settings, autoApproveBelow: 60 } }));
@@ -23,7 +24,9 @@ export function ApprovalCard({ req, compact }: { req: ApprovalRequest; compact?:
           <Sparkles className="h-4 w-4 text-white" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-medium uppercase tracking-wider text-fog-500">{req.source === "director" ? "The Director wants to spend credits" : "Confirm"}</div>
+          <div className="text-[11px] font-medium uppercase tracking-wider text-fog-500">
+            {req.source === "director" ? (own && req.total === 0 ? "The Director wants to use your accounts" : "The Director wants to spend credits") : "Confirm"}
+          </div>
           <div className="mt-0.5 text-[15px] font-semibold text-fog-50">{req.title}</div>
           {req.detail && <div className="mt-0.5 text-xs text-fog-500">{req.detail}</div>}
         </div>
@@ -34,19 +37,26 @@ export function ApprovalCard({ req, compact }: { req: ApprovalRequest; compact?:
             <span className="min-w-0 truncate text-fog-300">
               {l.label} <span className="text-fog-600">· {l.model}</span>
             </span>
-            <span className="font-mono tabular-nums text-fog-100">{l.credits}</span>
+            {l.billedTo ? (
+              <span className="shrink-0 text-[12px] text-mint">Your {l.billedTo}</span>
+            ) : (
+              <span className="font-mono tabular-nums text-fog-100">{l.credits}</span>
+            )}
           </li>
         ))}
         <li className="flex items-center justify-between border-t border-white/[0.06] pt-2 font-medium">
-          <span>Total</span>
+          <span>{own ? "Kinora credits" : "Total"}</span>
           <Credits value={req.total} />
         </li>
       </ul>
       <div className="mt-2.5 flex items-center gap-1.5 text-[11.5px] text-fog-500">
         <ShieldCheck className="h-3.5 w-3.5 text-mint" />
-        Failed generations are retried on a backup model or refunded automatically. {after >= 0 ? `${after.toLocaleString()} credits left after this.` : ""}
+        {own
+          ? "Your provider bills its own lines at its own prices. Failed jobs there are not retried on Kinora models."
+          : "Failed generations are retried on a backup model or refunded automatically."}{" "}
+        {req.total > 0 && after >= 0 ? `${after.toLocaleString()} credits left after this.` : ""}
       </div>
-      {req.source === "director" && (
+      {req.source === "director" && !own && (
         <label className="mt-2 flex cursor-pointer items-center gap-2 text-[12px] text-fog-400">
           <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="accent-violet" />
           Auto-approve anything under 60 credits in this project
@@ -54,7 +64,7 @@ export function ApprovalCard({ req, compact }: { req: ApprovalRequest; compact?:
       )}
       <div className="mt-3 flex gap-2">
         <Button variant="primary" className="flex-1" onClick={approve} autoFocus>
-          Approve · {req.total} credits
+          {req.total > 0 ? `Approve · ${req.total} credits` : "Approve"}
         </Button>
         <Button variant="ghost" onClick={() => resolve(req.id, false)}>
           Not now

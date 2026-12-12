@@ -205,7 +205,7 @@ FR-GEN-004,Built,src/lib/router.ts#lyria-2,"Code review and prototype walk-throu
 FR-GEN-005,Simulated,src/lib/router.ts#export function fallbackModel;src/lib/generation.ts#fallbackModel,Code review; runs against the demo stand-in,Exercised only with the demo provider
 FR-GEN-006,Built,src/server/ledger.ts#export async function release;src/lib/store.ts#refund,"Code review and prototype walk-through, Dec 2026",
 FR-GEN-007,Partial,src/lib/types.ts#SceneStatus,"Code review, Dec 2026",No quality-check state
-FR-GEN-008,Untested,src/app/api/generate/route.ts#queue.fal.run,Code review only; not run against the live service,fal queue path not yet run with a real key
+FR-GEN-008,Untested,src/server/providers/adapters/aggregators.ts#queue.fal.run,Code review only; not run against the live service,fal queue path not yet run with a real key
 FR-GEN-009,Simulated,src/lib/generation.ts#voice,Code review; runs against the demo stand-in,Voice is produced by the demo provider only
 FR-GEN-010,Simulated,src/lib/generation.ts#music,Code review; runs against the demo stand-in,Music is produced by the demo provider only
 FR-GEN-011,Not built,,,
@@ -604,7 +604,7 @@ TR-GW-010,Built,src/lib/router.ts#RETIRED_MODELS,"Code review and prototype walk
 TR-GW-011,Not built,,,
 TR-GW-012,Not built,,,
 TR-GW-013,Built,src/lib/art.ts#offline;src/lib/generation.ts#Demo,"Code review and prototype walk-through, Dec 2026",
-TR-GW-014,Untested,src/app/api/generate/route.ts#queue.fal.run,Code review only; not run against the live service,
+TR-GW-014,Untested,src/server/providers/adapters/aggregators.ts#queue.fal.run,Code review only; not run against the live service,
 TR-GW-015,Not built,,,
 TR-GW-016,Not built,,,
 TR-GW-017,Not built,,,
@@ -753,3 +753,18 @@ FR-WEB-007,Built,src/app/sitemap.ts#export default function sitemap;src/app/robo
 FR-WEB-008,Built,src/lib/jsonld.ts#\\u003c;src/app/(marketing)/page.tsx#FAQPage;src/app/(marketing)/templates/[id]/page.tsx#BreadcrumbList,"Code review and browser walk-through (Playwright, Lighthouse), Dec 2026",
 FR-WEB-009,Built,src/lib/site.ts#soon: true;src/server/marketing-data.ts#export async function getRequirementStats,"Code review and browser walk-through (Playwright, Lighthouse), Dec 2026",
 FR-WEB-010,Partial,tests/unit/seo.test.ts#technical SEO,"Code review and browser walk-through (Playwright, Lighthouse), Dec 2026","Lighthouse: SEO 100, Accessibility 100, Best Practices 100 on all pages; Performance 100 desktop, 97 mobile (templates), 87–89 mobile (landing, simulated slow 4G); CLS ≤ 0.04"
+FR-CRD-019,Untested,src/lib/providers/catalog.ts#export const PROVIDERS;src/components/settings/ConnectForm.tsx#Test and connect,"Code review, Dec 2026","Connect flow and storage are tested; no adapter has been run against a live provider account yet"
+FR-CRD-020,Built,src/components/settings/ModelSettings.tsx#function CapabilityRow;src/lib/providers/settings.ts#export function activeRoute,"Code review, Dec 2026",
+FR-CRD-021,Built,src/lib/cost.ts#billedTo;src/components/shell/Approval.tsx#Your {l.billedTo},"Unit and integration tests (tests/unit/byok.test.ts, tests/integration/connections.test.ts), Dec 2026",
+FR-CRD-022,Built,src/lib/generation.ts#Auto-approve covers Kinora credits only,"Code review, Dec 2026",
+FR-CRD-023,Built,src/lib/generation.ts#Never switch to a Kinora-paid model,"Code review, Dec 2026",
+FR-CRD-024,Untested,src/server/providers/adapters/aggregators.ts#limit_remaining;src/server/providers/adapters/makers.ts#creditBalance,"Code review, Dec 2026","OpenRouter, Runway and ElevenLabs balances"
+TR-BYO-001,Built,src/lib/providers/catalog.ts#export const PROVIDERS,"Unit and integration tests (tests/unit/byok.test.ts, tests/integration/connections.test.ts), Dec 2026",
+TR-BYO-002,Built,src/server/providers/secrets.ts#aes-256-gcm;src/server/providers/connections.ts#export async function loadCredential,"Unit and integration tests (tests/unit/byok.test.ts, tests/integration/connections.test.ts), Dec 2026",
+TR-BYO-003,Built,src/app/api/quotes/route.ts#async function verifyByok;src/server/providers/connections.ts#export async function connectionSupports,"Unit and integration tests (tests/unit/byok.test.ts, tests/integration/connections.test.ts), Dec 2026",
+TR-BYO-004,Untested,src/server/providers/openai-chat.ts#export async function runOpenAIChat,"Unit and integration tests (tests/unit/byok.test.ts, tests/integration/connections.test.ts), Dec 2026","Translation and stream assembly are unit-tested; not yet run against a live model"
+TR-BYO-005,Built,src/app/api/connections/route.ts#testConnection,"Code review, Dec 2026",
+TR-BYO-006,Partial,src/server/providers/net.ts#export async function checkBaseUrl,"Unit and integration tests (tests/unit/byok.test.ts, tests/integration/connections.test.ts), Dec 2026","DNS is resolved once; rebinding needs address pinning or an egress proxy"
+TR-BYO-007,Partial,src/server/media.ts#export async function saveMedia,"Code review, Dec 2026","Local disk; production needs object storage"
+TR-BYO-008,Built,src/lib/providers/settings.ts#export function credentialFor;src/server/providers/connections.ts#export async function resolveCredential,"Code review, Dec 2026",
+TR-BYO-009,Partial,src/server/rate-limit.ts#export function rateLimit,"Unit and integration tests (tests/unit/byok.test.ts, tests/integration/connections.test.ts), Dec 2026","In memory per process; production needs Redis"

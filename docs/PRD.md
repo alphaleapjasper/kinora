@@ -718,6 +718,12 @@ Every Director tool belongs to one action class. The class decides whether the D
 | FR-CRD-016 | Prices MUST come from a catalog that updates without a code change. | M | 1 |
 | FR-CRD-017 | Invoices and receipts MUST be downloadable. | M | 1 |
 | FR-CRD-018 | Studio plans SHOULD have pooled team credits with per-member caps. | O | 3 |
+| FR-CRD-019 | People MUST be able to connect their own accounts at model providers (API key, or sign-in where the provider offers OAuth) for the Director, keyframes, video, voice and music. See [PROVIDERS.md](./PROVIDERS.md). | M | 1 |
+| FR-CRD-020 | For each capability, people MUST be able to choose Kinora credits or one of their connections, and the model to use. | M | 1 |
+| FR-CRD-021 | Work run on a person's own provider account MUST cost zero Kinora credits, and the quote MUST name the account that bills each line. | M | 1 |
+| FR-CRD-022 | Spending on a person's own account MUST always need explicit approval; the auto-approve threshold applies to Kinora credits only. | M | 1 |
+| FR-CRD-023 | A failure on a person's own account MUST NOT fall back to a Kinora-paid model without asking. | M | 1 |
+| FR-CRD-024 | Connections SHOULD show the provider account's remaining balance when the provider reports one. | O | 1 |
 
 ### 11.19 Safety, consent and provenance (FR-SAF)
 
@@ -1043,6 +1049,7 @@ Everything in this section is a **hypothesis** to be tested in VAL-006 before la
 4. **Reuse is free.** Cached outputs and exact duplicates cost nothing.
 5. **Prices are data.** Credit prices live in the model catalog and change without a deploy. The prototype's prices are in `src/lib/router.ts` and `src/lib/cost.ts`.
 6. **Seconds hints.** Quotes also show "≈ N seconds of Balanced video" so beginners can reason about cost.
+7. **Your own accounts, no markup.** Anyone can connect their own provider accounts (OpenRouter, fal, Replicate, Google, OpenAI, Anthropic, Runway, Luma, BytePlus, ElevenLabs and more) and pay those providers directly. Kinora credits then cover only what runs on Kinora's accounts, plus rendering. Plans may later price a "bring your own key" seat separately (VAL-006).
 
 ### 14.2 Indicative credit costs [EST]
 

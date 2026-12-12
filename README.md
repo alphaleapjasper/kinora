@@ -101,6 +101,19 @@ npm run dev            # → http://localhost:3000 (website) and http://localhos
 
 Then try typing: **"A 20-second ad for my bakery's pistachio croissant"**.
 
+<details open>
+<summary><b>Use your own model accounts (no Kinora credits needed)</b></summary>
+<br/>
+
+Open **Models** in the sidebar and connect the provider accounts you already pay for. Kinora then bills them directly, with no markup:
+
+- **One click:** *Connect with OpenRouter* covers the Director (any chat model) and video (Veo, Wan, Seedance, …).
+- **Paste a key:** fal, Replicate, Anthropic, OpenAI, Google Gemini API, Runway, Luma, BytePlus ModelArk, ElevenLabs, xAI, DeepSeek, Mistral, Groq, or any OpenAI-compatible server (Together, Fireworks, Ollama…).
+
+For each of Director, keyframes, video, voice and music, pick *Kinora credits* or one of your accounts, and the model. Keys are tested before they're saved; signed in, they're encrypted on the server (set `KINORA_SECRETS_KEY` in production). As a guest they stay in your browser. Which providers, and why: [docs/PROVIDERS.md](docs/PROVIDERS.md).
+
+</details>
+
 <details>
 <summary><b>Use the real Director (Claude) and real generation</b></summary>
 <br/>
@@ -268,6 +281,7 @@ Found a security issue? Please report it privately through GitHub's **Security �
 | [Research](docs/RESEARCH.md) | Market, competitors, models, user pain points, regulation, technology choices |
 | [Product requirements](docs/PRD.md) | Vision, personas, flows, 518 numbered requirements, pricing, metrics, risks, decisions |
 | [Technical design](docs/TECHNICAL_DESIGN.md) | Architecture, schema, Director, model gateway, ledger, security, testing, milestones |
+| [Model providers](docs/PROVIDERS.md) | Every video, image, voice and chat provider, prices, and how bring-your-own-key works |
 | [Requirements matrix](docs/requirements/RTM.md) | Build status of every requirement, with code evidence |
 | [Source review](docs/SOURCE_REVIEW.md) | What the docs took from outside research, and what was corrected |
 

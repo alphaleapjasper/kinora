@@ -1,55 +1,67 @@
 import { connection } from "next/server";
+import { z } from "zod";
+import { body, handle } from "@/server/http";
+import { AppError } from "@/server/errors";
+import { resolveInputImage } from "@/server/media";
+import { clientKey, rateLimit } from "@/server/rate-limit";
+import { credentialRef, resolveCredential } from "@/server/providers/connections";
+import { mediaAdapter } from "@/server/providers/registry";
+import type { Credential } from "@/server/providers/http";
+import { SITE_URL } from "@/lib/site";
+
 /**
- * Generation gateway (prototype). With FAL_KEY set, image and video requests go
- * to fal.ai's queue API; otherwise the client uses the built-in demo provider.
- * Model ids are configurable because catalogs change often: verify them against
- * fal's model pages before use. Production adds a durable queue, the model
- * router, moderation preflight and a credits ledger (TECHNICAL_DESIGN.md §7).
+ * Generation gateway (prototype).
+ *
+ * - With a `credential`, the job runs on the person's own provider account (bring
+ *   your own key) and is billed there, not in Kinora credits.
+ * - Without one, image and video go to fal on the platform key (FAL_KEY), paid for
+ *   in Kinora credits; with no FAL_KEY the browser uses the demo provider.
+ *
+ * Outputs are copied into Kinora's media store, because provider URLs expire
+ * (TR-GW-006). Production adds the durable queue, router, moderation preflight
+ * and server-side metering (TECHNICAL_DESIGN.md §7–8).
  */
 export const maxDuration = 300;
 
-const IMAGE_MODEL = process.env.FAL_IMAGE_MODEL ?? "fal-ai/flux/dev";
-const VIDEO_MODEL = process.env.FAL_VIDEO_MODEL ?? "fal-ai/kling-video/v2.1/standard/image-to-video";
-
-const sizeFor = (aspect: string) => (aspect === "9:16" ? "portrait_16_9" : aspect === "1:1" ? "square_hd" : "landscape_16_9");
+const PLATFORM_IMAGE_MODEL = process.env.FAL_IMAGE_MODEL ?? "fal-ai/flux/dev";
+const PLATFORM_VIDEO_MODEL = process.env.FAL_VIDEO_MODEL ?? "fal-ai/kling-video/v2.1/standard/image-to-video";
 
 export async function GET() {
   await connection(); // read env at request time, never prerender
-  return Response.json({ enabled: Boolean(process.env.FAL_KEY), imageModel: IMAGE_MODEL, videoModel: VIDEO_MODEL });
+  return Response.json({ enabled: Boolean(process.env.FAL_KEY), imageModel: PLATFORM_IMAGE_MODEL, videoModel: PLATFORM_VIDEO_MODEL });
 }
 
-export async function POST(req: Request) {
-  const key = process.env.FAL_KEY;
-  if (!key) return Response.json({ error: "No generation provider configured (set FAL_KEY)" }, { status: 501 });
-  const body = (await req.json().catch(() => null)) as { kind?: string; prompt?: string; aspect?: string; imageUrl?: string } | null;
-  if (!body?.prompt || (body.kind !== "image" && body.kind !== "video")) return Response.json({ error: "kind and prompt required" }, { status: 400 });
-  const prompt = body.prompt.slice(0, 2000);
-  const aspect = body.aspect ?? "16:9";
-  if (body.kind === "video" && body.imageUrl && !/^https:\/\//.test(body.imageUrl)) {
-    return Response.json({ error: "Video needs a hosted keyframe URL" }, { status: 400 });
-  }
-  const model = body.kind === "image" ? IMAGE_MODEL : VIDEO_MODEL;
-  const input =
-    body.kind === "image"
-      ? { prompt, image_size: sizeFor(aspect), num_images: 1 }
-      : { prompt, image_url: body.imageUrl, duration: "5", aspect_ratio: aspect };
+const schema = z.object({
+  kind: z.enum(["image", "video", "voice", "music"]),
+  prompt: z.string().min(1).max(5000),
+  aspect: z.enum(["16:9", "9:16", "1:1"]).default("16:9"),
+  durationSec: z.number().min(1).max(300).default(5),
+  imageUrl: z.string().max(15_000_000).optional(),
+  model: z.string().max(200).optional(),
+  credential: credentialRef.optional(),
+});
 
-  const headers = { Authorization: `Key ${key}`, "Content-Type": "application/json" };
-  const submit = await fetch(`https://queue.fal.run/${model}`, { method: "POST", headers, body: JSON.stringify(input) });
-  if (!submit.ok) return Response.json({ error: `Provider rejected the request (${submit.status})` }, { status: 502 });
-  const { status_url, response_url } = (await submit.json()) as { status_url: string; response_url: string };
+export const POST = handle(async (req: Request) => {
+  rateLimit(clientKey(req, "generate"), 60, 60_000);
+  const b = await body(req, schema, 16 * 1024 * 1024);
 
-  const deadline = Date.now() + 280_000;
-  while (Date.now() < deadline) {
-    await new Promise((r) => setTimeout(r, body.kind === "image" ? 1000 : 3000));
-    const st = await fetch(status_url, { headers });
-    const s = (await st.json()) as { status?: string };
-    if (s.status === "COMPLETED") break;
-    if (s.status === "FAILED" || s.status === "ERROR") return Response.json({ error: "Generation failed" }, { status: 502 });
+  let cred: Credential;
+  let model: string;
+  if (b.credential) {
+    cred = await resolveCredential(req, b.credential);
+    if (!b.model?.trim()) throw new AppError("missing_model", "Pick a model for this provider in Settings → Models.");
+    model = b.model.trim();
+  } else {
+    const key = process.env.FAL_KEY;
+    if (!key) throw new AppError("no_provider", "No generation provider is configured. Connect your own in Settings → Models.", 501);
+    if (b.kind !== "image" && b.kind !== "video") throw new AppError("no_provider", `Kinora credits don't cover ${b.kind} yet. Connect ElevenLabs or OpenAI in Settings → Models.`, 501);
+    cred = { providerId: "fal", key };
+    model = b.kind === "image" ? PLATFORM_IMAGE_MODEL : PLATFORM_VIDEO_MODEL;
   }
-  const res = await fetch(response_url, { headers });
-  const out = (await res.json()) as { images?: { url: string }[]; video?: { url: string } };
-  const url = body.kind === "image" ? out.images?.[0]?.url : out.video?.url;
-  if (!url) return Response.json({ error: "Provider returned no media" }, { status: 502 });
-  return Response.json({ url, model });
-}
+
+  const adapter = mediaAdapter(cred.providerId, b.kind);
+  const image = b.kind === "video" ? await resolveInputImage(b.imageUrl, SITE_URL) : undefined;
+  const prompt = b.kind === "voice" ? b.prompt : b.prompt.slice(0, 2000);
+  const out = await adapter.generate(cred, { kind: b.kind, model, prompt, aspect: b.aspect, durationSec: b.durationSec, image, signal: req.signal });
+  return Response.json({ url: out.url, model: out.model, providerId: cred.providerId, billedTo: b.credential ? "own" : "kinora" });
+});
