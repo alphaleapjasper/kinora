@@ -1,19 +1,19 @@
+/** Flat square mark: draws in the current text colour, with the K cut out of it. */
+export function Mark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} aria-hidden>
+      <rect width="40" height="40" fill="currentColor" />
+      <path d="M13 10.5v19M13 20l10-9.5M17 16.5l9 13" stroke="var(--slide-bg, #111111)" strokeWidth="3.6" strokeLinecap="square" strokeLinejoin="miter" fill="none" />
+      <rect x="27" y="9.5" width="4.4" height="4.4" fill="var(--slide-bg, #111111)" />
+    </svg>
+  );
+}
+
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className ?? ""}`}>
-      <svg width="30" height="30" viewBox="0 0 40 40" aria-hidden>
-        <defs>
-          <linearGradient id="kg-m" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#8b7cff" />
-            <stop offset="0.5" stopColor="#ec6bc9" />
-            <stop offset="1" stopColor="#ff9e5e" />
-          </linearGradient>
-        </defs>
-        <rect width="40" height="40" rx="11" fill="url(#kg-m)" />
-        <path d="M13 10.5v19M13 20l10-9.5M17 16.5l9 13" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <circle cx="29" cy="11.5" r="2.4" fill="#fff" />
-      </svg>
-      <span className="text-[17px] font-semibold tracking-tight text-fog-50">Kinora</span>
+      <Mark className="h-7 w-7" />
+      <span className="font-poster text-[20px] leading-none">Kinora</span>
     </span>
   );
 }

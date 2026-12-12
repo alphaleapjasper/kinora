@@ -223,3 +223,12 @@ html.lenis, html.lenis body { height: auto; }
   0% { transform: translateY(-16px); }
   100% { transform: translateY(40px); }
 }
+
+/* Landing-page poster face: heavy display type for the flyer-style slides. */
+.font-poster {
+  font-family: "Bricolage Grotesque", "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  font-optical-sizing: auto;
+}
+.marquee-pause:hover { animation-play-state: paused; }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUp, Sparkles } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { APP_PATH, HERO_IDEAS } from "@/lib/site";
 
 /** A typewriter cycling example ideas; clicking hands the idea to the app (/app?idea=…). */
@@ -24,16 +24,15 @@ export function HeroIdeaBox() {
   return (
     <Link
       href={`${APP_PATH}?idea=${encodeURIComponent(idea)}`}
-      className="brand-border group mt-9 flex w-full max-w-xl items-center gap-3 rounded-2xl p-2 pl-4 shadow-[0_20px_80px_-20px_rgba(139,124,255,0.45)] transition-transform hover:scale-[1.01]"
+      className="group mt-9 flex w-full max-w-xl items-stretch border-[3px] border-[#111111] bg-white text-[#111111] outline-none transition-transform hover:-translate-y-0.5 focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#111111]"
     >
       <span className="sr-only">Try it: {HERO_IDEAS[i]}</span>
-      <Sparkles className="h-4 w-4 shrink-0 text-rose" aria-hidden />
-      <span className="min-w-0 flex-1 truncate text-left text-[15px] text-fog-100" aria-hidden>
+      <span className="min-w-0 flex-1 truncate px-4 py-4 text-left text-[17px] font-medium" aria-hidden>
         {idea.slice(0, n)}
-        <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-[3px] bg-fog-200 [animation:caret_1s_steps(1)_infinite]" />
+        <span className="ml-0.5 inline-block h-[18px] w-[3px] translate-y-[3px] bg-[#111111] [animation:caret_1s_steps(1)_infinite]" />
       </span>
-      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-[14px] font-medium text-white" style={{ background: "var(--brand)" }} aria-hidden>
-        Try it <ArrowUp className="h-4 w-4 rotate-45 transition-transform group-hover:rotate-90" aria-hidden />
+      <span className="inline-flex shrink-0 items-center gap-1.5 bg-[#111111] px-5 text-[16px] font-bold text-white" aria-hidden>
+        Try it <ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
       </span>
     </Link>
   );

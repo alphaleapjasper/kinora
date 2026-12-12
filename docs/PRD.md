@@ -171,7 +171,7 @@ Training our own foundation video model · accounts for under-18s · live stream
 
 ```
 Kinora
-├── Landing page (public, indexed)  /                       3D hero, how it works, Director, views, money, templates, trust, open source, pricing, FAQ
+├── Landing page (public, indexed)  /                       Illustrated hero, how it works, Director, views, money, templates, trust, open source, pricing, FAQ
 ├── Template pages (public)         /templates, /templates/<id>   static gallery and one page per template (SEO)
 ├── Home / idea launcher            /app                    idea box (accepts ?idea=), format chips, attachments, continue, templates for you
 ├── Explore                         /explore                genres, search, filters, featured, trending remixes
@@ -830,7 +830,7 @@ Kids-safe mode is a creation setting for adult creators who make content for chi
 |---|---|---|---|
 | FR-WEB-001 | The public landing page MUST be at `/`, rendered on the server and prerendered as static HTML; the studio Home moves to `/app`. | M | 1 |
 | FR-WEB-002 | The landing page MUST explain the product end to end: how it works, the Director, the three views, money rules, consistency, templates, trust, open source, pricing and FAQ. | M | 1 |
-| FR-WEB-003 | The hero MUST have an interactive 3D scene that loads after the page is usable, pauses off screen, and is replaced by a static backdrop with reduced motion, Save-Data or no WebGL. | M | 1 |
+| FR-WEB-003 | The hero MUST open on one unexpected, on-topic illustration (flat inline SVG, rendered on the server, no client script or WebGL needed), and every landing section MUST be a solid-colour "slide" whose text passes WCAG AA contrast against its ground. | M | 1 |
 | FR-WEB-004 | Clicking an example idea on the landing page MUST open the studio with that idea filled in (`/app?idea=`). | M | 1 |
 | FR-WEB-005 | A public template gallery and one statically generated page per template MUST exist, each linking into the studio. | M | 1 |
 | FR-WEB-006 | Every public page MUST have a unique title (≤ 60 characters) and description (≤ 160), a canonical URL, Open Graph and large Twitter cards, and a generated social image. | M | 1 |
