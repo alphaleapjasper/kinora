@@ -1,54 +1,60 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "motion/react";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { ANNUAL_DISCOUNT, PLANS } from "@/lib/site";
 
+/** Plans on the ink slide: flat white-outlined cards, the popular one in yellow. */
 export function Pricing() {
   const [annual, setAnnual] = useState(false);
   return (
-    <div className="mx-auto mt-12 max-w-7xl px-5 sm:px-8">
-      <div className="flex justify-center">
-        <div role="radiogroup" aria-label="Billing period" className="flex gap-1 rounded-2xl border border-white/[0.07] bg-white/[0.03] p-1">
-          {[
-            { v: false, l: "Monthly" },
-            { v: true, l: `Annual · save ${Math.round(ANNUAL_DISCOUNT * 100)}%` },
-          ].map((o) => (
-            <button key={o.l} role="radio" aria-checked={annual === o.v} onClick={() => setAnnual(o.v)} className="relative rounded-xl px-4 py-2 text-[14px] font-medium text-fog-300 transition-colors aria-checked:text-ink-950">
-              {annual === o.v && <motion.span layoutId="billing-pill" className="absolute inset-0 rounded-xl bg-fog-50" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
-              <span className="relative">{o.l}</span>
-            </button>
-          ))}
-        </div>
+    <div>
+      <div role="radiogroup" aria-label="Billing period" className="inline-flex border-[3px] border-white">
+        {[
+          { v: false, l: "Monthly" },
+          { v: true, l: `Annual, save ${Math.round(ANNUAL_DISCOUNT * 100)}%` },
+        ].map((o) => (
+          <button
+            key={o.l}
+            role="radio"
+            aria-checked={annual === o.v}
+            onClick={() => setAnnual(o.v)}
+            className="px-5 py-3 text-[16px] font-bold text-white outline-none transition-colors focus-visible:underline aria-checked:bg-white aria-checked:text-[#111111]"
+          >
+            {o.l}
+          </button>
+        ))}
       </div>
-      <ul className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+      <ul className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-5">
         {PLANS.map((p) => {
           const price = p.monthly === null ? null : annual ? Math.round(p.monthly * (1 - ANNUAL_DISCOUNT)) : p.monthly;
+          const hi = !!p.highlight;
+          const card = hi ? "bg-[#FFD60A] text-[#111111] border-[#FFD60A]" : "border-white text-white";
+          const btn = hi ? "bg-[#111111] text-white border-[#111111]" : "bg-white text-[#111111] border-white";
           return (
-            <li key={p.id} className={`relative flex flex-col rounded-3xl p-6 ${p.highlight ? "brand-border shadow-[0_30px_90px_-30px_rgba(236,107,201,0.5)]" : "border border-white/[0.07] bg-white/[0.02]"}`}>
-              {p.highlight && <span className="absolute -top-3 left-6 rounded-full px-3 py-1 text-[11px] font-semibold text-white" style={{ background: "var(--brand)" }}>Most popular</span>}
-              <h3 className="text-[17px] font-medium text-fog-50">{p.name}</h3>
-              <p className="mt-1 min-h-[42px] text-[13.5px] leading-snug text-fog-400">{p.blurb}</p>
-              <div className="mt-5 flex items-baseline gap-1">
-                <span className="font-display text-[44px] leading-none text-fog-50">{price === 0 ? "Free" : `$${price}`}</span>
-                {price !== 0 && <span className="text-[13px] text-fog-500">/ month{annual ? ", billed yearly" : ""}</span>}
+            <li key={p.id} className={`relative flex flex-col border-[3px] p-6 ${card}`}>
+              {hi && <span className="absolute -top-[17px] left-5 bg-[#111111] px-3 py-1 text-[13px] font-bold text-[#FFD60A]">Most popular</span>}
+              <h3 className="font-poster text-[28px] leading-none">{p.name}</h3>
+              <p className="mt-2 min-h-[48px] text-[15px] font-medium leading-snug">{p.blurb}</p>
+              <div className="mt-5 flex items-baseline gap-1.5">
+                <span className="font-poster text-[52px] leading-none">{price === 0 ? "Free" : `$${price}`}</span>
+                {price !== 0 && <span className="text-[14px] font-medium">/ month{annual ? ", billed yearly" : ""}</span>}
               </div>
-              <p className="mt-2 text-[13px] text-violet">{p.credits}</p>
+              <p className="mt-2 text-[15px] font-bold">{p.credits}</p>
               <ul className="mt-5 flex-1 space-y-2.5">
                 {p.features.map((f) => (
-                  <li key={f} className="flex gap-2 text-[14px] text-fog-200">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-mint" aria-hidden /> {f}
+                  <li key={f} className="flex gap-2 text-[15px] font-medium">
+                    <Check className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={3} aria-hidden /> {f}
                   </li>
                 ))}
               </ul>
               {p.cta.href.startsWith("http") ? (
-                <a href={p.cta.href} className="mt-6 rounded-xl border border-white/12 px-4 py-2.5 text-center text-[14px] font-medium text-fog-100 transition-colors hover:border-white/25">
+                <a href={p.cta.href} className={`mt-6 border-[3px] px-4 py-3 text-center text-[16px] font-bold transition-transform hover:-translate-y-0.5 ${btn}`}>
                   {p.cta.label}
                 </a>
               ) : (
-                <Link href={p.cta.href} className={`mt-6 rounded-xl px-4 py-2.5 text-center text-[14px] font-medium transition-transform hover:scale-[1.02] ${p.highlight ? "text-white" : "bg-fog-50 text-ink-950"}`} style={p.highlight ? { background: "var(--brand)" } : undefined}>
+                <Link href={p.cta.href} className={`mt-6 border-[3px] px-4 py-3 text-center text-[16px] font-bold transition-transform hover:-translate-y-0.5 ${btn}`}>
                   {p.cta.label}
                 </Link>
               )}
@@ -56,7 +62,7 @@ export function Pricing() {
           );
         })}
       </ul>
-      <p className="mx-auto mt-8 max-w-2xl text-center text-[13px] leading-relaxed text-fog-500">
+      <p className="mt-8 max-w-3xl text-[15px] font-medium leading-relaxed text-[#D6D6D6]">
         Early-access pricing; it may change before launch. One credit is roughly one cent of AI cost. You always approve the exact price first, failed jobs are never charged, and top-ups never expire.
       </p>
     </div>
