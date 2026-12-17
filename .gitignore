@@ -43,3 +43,6 @@ next-env.d.ts
 
 # generated media (bring your own key outputs)
 /.data/
+
+# local dev server started by ./build.sh
+/.run/
